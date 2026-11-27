@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music and Emotion | AAU Data Challenges</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <a class="back-link" href="../">← All challenges</a>
+        <h1>Music and Emotion</h1>
+        <p class="intro">Use audio features and listener profiles to predict valence (how pleasant the music feels) and arousal (how activating it feels).</p>
+      </div>
+      <img src="../assets/logo2.png" alt="Universität Klagenfurt">
+    </header>
+
+    <noscript>Enable JavaScript to sign in and use the challenge dashboard.</noscript>
+
+    <section id="sign-in" class="card sign-in" aria-labelledby="sign-in-title">
+      <h2 id="sign-in-title">Sign in</h2>
+      <p>Use the email and password for your challenge account.</p>
+      <form id="login-form" method="post">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+        <button class="button primary" type="submit" disabled>Sign in</button>
+      </form>
+      <p id="login-message" class="message" role="status"></p>
+    </section>
+
+    <div id="dashboard" class="dashboard" hidden>
+      <section class="card workspace" aria-labelledby="dashboard-title">
+        <div>
+          <h2 id="dashboard-title">Challenge dashboard</h2>
+          <p id="account-role"></p>
+        </div>
+        <button id="sign-out" class="button secondary" type="button">Sign out</button>
+        <p id="account-message" class="message" role="status"></p>
+      </section>
+
+      <section class="card" aria-labelledby="downloads-title">
+        <h2 id="downloads-title">Data and files</h2>
+        <ul class="file-list">
+          <li><button class="button secondary" type="button" data-file="train.csv">Training data</button></li>
+          <li><button class="button secondary" type="button" data-file="test.csv">Test data</button></li>
+          <li><button class="button secondary" type="button" data-file="train_groups.csv">Training groups</button></li>
+          <li><button class="button secondary" type="button" data-file="feature_dictionary.csv">Feature dictionary</button></li>
+          <li><button class="button secondary" type="button" data-file="submission_template.csv">Submission template</button></li>
+        </ul>
+        <p id="download-message" class="message" role="status"></p>
+      </section>
+
+      <section id="submission" class="card" aria-labelledby="submission-title" hidden>
+        <h2 id="submission-title">Submit predictions</h2>
+        <p>Upload one CSV with columns <code>row_id</code>, <code>valence_hat</code> and <code>arousal_hat</code>. Include each test ID once and use predictions from −1 to 1.</p>
+        <p id="submission-closed" class="notice" hidden>Submissions are not open yet.</p>
+        <form id="submission-form" hidden>
+          <label for="predictions">Predictions CSV</label>
+          <input id="predictions" name="predictions" type="file" accept=".csv,text/csv" required>
+          <button class="button primary" type="submit">Submit predictions</button>
+        </form>
+        <p id="submission-message" class="message" role="status"></p>
+      </section>
+
+      <section class="card" aria-labelledby="leaderboard-title">
+        <h2 id="leaderboard-title">Leaderboard</h2>
+        <p>For each annotation, we calculate the Euclidean distance between the predicted and observed pair of scores. We average the distances within each track, then average across tracks. Lower scores are better. The leaderboard shows each team’s best score.</p>
+        <p id="leaderboard-empty" class="notice" hidden>There are no scored submissions yet.</p>
+        <div class="table-region">
+          <table id="leaderboard" aria-labelledby="leaderboard-title" hidden>
+            <thead>
+              <tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Score</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="team-management" class="card" aria-labelledby="teams-title" hidden>
+        <h2 id="teams-title">Teams</h2>
+        <form id="team-form" class="team-form">
+          <div>
+            <label for="team-name">Team name</label>
+            <input id="team-name" name="team-name" type="text" maxlength="80" required>
+          </div>
+          <button class="button primary" type="submit">Create team</button>
+        </form>
+        <p id="team-message" class="message" role="status"></p>
+        <p id="teams-empty" class="notice" hidden>No teams have been created yet.</p>
+        <div class="table-region">
+          <table id="teams" aria-labelledby="teams-title" hidden>
+            <thead>
+              <tr><th scope="col">Team</th><th scope="col">Members</th><th scope="col">Submissions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

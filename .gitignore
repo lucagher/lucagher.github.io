@@ -7,6 +7,7 @@
 # Generated credential hashes for client (contains sensitive data)
 Datachallenge/assets/credential-hashes.js
 **/credential-hashes.js
+Datachallenge/music-and-emotion/config.js
 
 # Actual values (should never be committed or exposed)
 Datachallenge/assets/actual.csv

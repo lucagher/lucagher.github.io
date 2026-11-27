@@ -57,6 +57,17 @@ const adminPassword = process.env.ADMIN_PASSWORD || '';
 const supabaseUrl = process.env.SUPABASE_URL || '';
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
 
+function musicChallengePublicKey(apiKey) {
+  if (apiKey.startsWith('sb_publishable_')) return apiKey;
+  try {
+    const claims = JSON.parse(Buffer.from(apiKey.split('.')[1], 'base64url').toString('utf8'));
+    return claims.role === 'anon' ? apiKey : '';
+  } catch {
+    return '';
+  }
+}
+
+
 // Validate presence (optional warnings)
 const missing = Object.entries(teamPasswords)
   .filter(([, v]) => !v)
@@ -107,4 +118,10 @@ const body = `window.CREDENTIAL_HASHES = ${JSON.stringify(output, null, 2)};\n`;
 writeFileSync(outPath, header + body, 'utf8');
 console.log('[OK] Wrote', outPath);
 
-
+const musicConfigPath = resolve(process.cwd(), 'Datachallenge/music-and-emotion/config.js');
+const musicConfig = {
+  supabaseUrl,
+  supabaseAnonKey: musicChallengePublicKey(supabaseAnonKey),
+};
+writeFileSync(musicConfigPath, `window.MUSIC_EMOTION_CONFIG = ${JSON.stringify(musicConfig)};\n`, 'utf8');
+console.log('[OK] Wrote', musicConfigPath);

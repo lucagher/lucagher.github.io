@@ -1,0 +1,211 @@
+(() => {
+  const element = (id) => document.getElementById(id);
+  const signIn = element('sign-in');
+  const dashboard = element('dashboard');
+  const loginForm = element('login-form');
+  const loginButton = loginForm.querySelector('button');
+  const config = window.MUSIC_EMOTION_CONFIG;
+  const scoreFormat = new Intl.NumberFormat('en', {
+    minimumFractionDigits: 4,
+    maximumFractionDigits: 6,
+  });
+
+  function setMessage(id, text, isError = false) {
+    const message = element(id);
+    message.textContent = text;
+    message.classList.toggle('error', isError);
+  }
+
+  if (!config?.supabaseUrl || !config?.supabaseAnonKey || !window.supabase?.createClient) {
+    setMessage('login-message', 'Sign-in is temporarily unavailable. Try reloading the page.', true);
+    return;
+  }
+
+  const project = new URL(config.supabaseUrl);
+  const endpoint = new URL('/functions/v1/music-emotion', project);
+  const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+    auth: {
+      storage: window.sessionStorage,
+      storageKey: 'music-emotion-auth',
+      detectSessionInUrl: false,
+    },
+  });
+
+  async function challenge(action, payload = {}) {
+    const { data, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !data.session) {
+      throw new Error('Your session has ended. Sign in again.');
+    }
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: config.supabaseAnonKey,
+        Authorization: `Bearer ${data.session.access_token}`,
+      },
+      body: JSON.stringify({ action, ...payload }),
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result) {
+      throw new Error(result?.error || 'The challenge service is temporarily unavailable.');
+    }
+    return result;
+  }
+
+  function renderTable(id, emptyId, rows) {
+    const table = element(id);
+    const body = table.tBodies[0];
+    body.replaceChildren();
+    for (const values of rows) {
+      const row = body.insertRow();
+      for (const value of values) {
+        row.insertCell().textContent = String(value);
+      }
+    }
+    table.hidden = rows.length === 0;
+    element(emptyId).hidden = rows.length !== 0;
+  }
+
+  async function loadDashboard() {
+    const status = await challenge('status');
+    const isAdmin = status.role === 'admin';
+    if (!isAdmin && (status.role !== 'participant' || !status.team)) {
+      throw new Error('Your account is not assigned to this challenge.');
+    }
+
+    element('account-role').textContent = isAdmin ? 'Administrator' : `Team: ${status.team.name}`;
+    element('team-management').hidden = !isAdmin;
+    element('submission').hidden = isAdmin;
+    element('submission-closed').hidden = status.submission_enabled;
+    element('submission-form').hidden = !status.submission_enabled;
+
+    renderTable('leaderboard', 'leaderboard-empty', status.leaderboard.map((entry, index) => [
+      index + 1,
+      entry.team_name,
+      scoreFormat.format(entry.score),
+    ]));
+    renderTable('teams', 'teams-empty', (status.teams || []).map((team) => [
+      team.name,
+      team.member_count,
+      team.submission_count,
+    ]));
+
+    signIn.hidden = true;
+    dashboard.hidden = false;
+  }
+
+  function showSignedOut() {
+    dashboard.hidden = true;
+    signIn.hidden = false;
+    element('account-role').textContent = '';
+    element('leaderboard').tBodies[0].replaceChildren();
+    element('teams').tBodies[0].replaceChildren();
+    element('submission-form').reset();
+    element('team-form').reset();
+    for (const id of ['account-message', 'download-message', 'submission-message', 'team-message']) {
+      setMessage(id, '');
+    }
+  }
+
+  async function runAction(button, message, task) {
+    button.disabled = true;
+    setMessage(message, '');
+    try {
+      await task();
+    } catch (error) {
+      setMessage(message, error.message || 'Something went wrong. Try again.', true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function refreshAfterChange() {
+    try {
+      await loadDashboard();
+    } catch {
+      setMessage('account-message', 'Refresh this page to update the dashboard.', true);
+    }
+  }
+
+  loginForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void runAction(loginButton, 'login-message', async () => {
+      const { error } = await client.auth.signInWithPassword({
+        email: element('email').value.trim(),
+        password: element('password').value,
+      });
+      element('password').value = '';
+      if (error) throw error;
+      await loadDashboard();
+    });
+  });
+
+  const signOut = element('sign-out');
+  signOut.addEventListener('click', () => {
+    void runAction(signOut, 'account-message', async () => {
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      showSignedOut();
+      setMessage('login-message', 'Signed out.');
+      element('email').focus();
+    });
+  });
+
+  for (const button of document.querySelectorAll('[data-file]')) {
+    button.addEventListener('click', () => {
+      void runAction(button, 'download-message', async () => {
+        const file = button.dataset.file;
+        const { url } = await challenge('download', { file });
+        if (typeof url !== 'string') throw new Error('The file is temporarily unavailable.');
+        const download = new URL(url, project);
+        if (download.origin !== project.origin) throw new Error('The file is temporarily unavailable.');
+        const link = document.createElement('a');
+        link.href = download.href;
+        link.download = file;
+        link.rel = 'noreferrer';
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+    });
+  }
+
+  const submissionForm = element('submission-form');
+  submissionForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void runAction(submissionForm.querySelector('button'), 'submission-message', async () => {
+      const file = element('predictions').files[0];
+      if (!file || file.size > 256 * 1024) {
+        throw new Error('Choose a CSV file of 256 KiB or less.');
+      }
+      const result = await challenge('submit', { csv: await file.text() });
+      submissionForm.reset();
+      setMessage('submission-message', `Submission scored: ${scoreFormat.format(result.score)}.`);
+      await refreshAfterChange();
+    });
+  });
+
+  const teamForm = element('team-form');
+  teamForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void runAction(teamForm.querySelector('button'), 'team-message', async () => {
+      const name = element('team-name').value.trim();
+      if (!name) throw new Error('Enter a team name.');
+      const team = await challenge('create_team', { name });
+      teamForm.reset();
+      setMessage('team-message', `Created ${team.name}.`);
+      await refreshAfterChange();
+    });
+  });
+
+  client.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') showSignedOut();
+  });
+
+  void runAction(loginButton, 'login-message', async () => {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    if (data.session) await loadDashboard();
+  });
+})();
