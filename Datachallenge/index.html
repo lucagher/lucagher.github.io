@@ -255,11 +255,11 @@
   <!-- Main content -->
   <main class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 pb-12 sm:pb-8">
     <div class="text-center mb-6 sm:mb-8">
-      <h2 class="text-xl sm:text-2xl lg:text-3xl mb-3 font-bold" style="font-family: 'Poppins', sans-serif; color: var(--aau-blue);">Current Challenge</h2>
-      <p class="text-gray-600 max-w-2xl mx-auto text-sm lg:text-base px-4" style="font-family: 'Poppins', sans-serif;">Join our data science competition and showcase your machine learning skills</p>
+      <h2 class="text-xl sm:text-2xl lg:text-3xl mb-3 font-bold" style="font-family: 'Poppins', sans-serif; color: var(--aau-blue);">Challenges</h2>
+      <p class="text-gray-600 max-w-2xl mx-auto text-sm lg:text-base px-4" style="font-family: 'Poppins', sans-serif;">Explore current and upcoming data science competitions</p>
     </div>
 
-    <div class="flex justify-center px-2 sm:px-0">
+    <div class="flex flex-col items-center justify-center gap-6 px-2 sm:flex-row sm:items-stretch sm:px-0">
       <!-- Active Competition -->
       <div class="competition-card active cursor-pointer w-full max-w-md" onclick="window.location.href='login.html?competition=fitbit'">
         <div class="flex items-center justify-between mb-4">
@@ -289,6 +289,30 @@
           </button>
         </div>
       </div>
+
+      <!-- Upcoming Competition -->
+      <article class="competition-card coming-soon w-full max-w-md" aria-labelledby="music-emotion-title">
+        <div class="flex items-center justify-between mb-4">
+          <span class="status-badge status-coming">Coming Soon</span>
+          <div class="text-2xl" aria-hidden="true">🎵</div>
+        </div>
+
+        <h3 id="music-emotion-title" class="text-lg sm:text-xl font-bold mb-3" style="font-family: 'Poppins', sans-serif; color: var(--aau-blue);">Music and Emotion</h3>
+        <p class="text-gray-600 mb-5 leading-relaxed text-sm sm:text-base" style="font-family: 'Poppins', sans-serif;">
+          Use audio features and listener profiles to predict valence (how pleasant the music feels) and arousal (how activating it feels).
+        </p>
+
+        <div class="grid grid-cols-2 gap-2 sm:gap-3 mb-6">
+          <div class="bg-blue-50 p-2.5 sm:p-3 rounded-lg text-center border border-blue-100">
+            <p class="text-xs font-medium text-gray-600 mb-1" style="font-family: 'Poppins', sans-serif;">Task</p>
+            <p class="font-bold text-sm sm:text-base text-blue-700 font-mono">Regression</p>
+          </div>
+          <div class="bg-blue-50 p-2.5 sm:p-3 rounded-lg text-center border border-blue-100">
+            <p class="text-xs font-medium text-gray-600 mb-1" style="font-family: 'Poppins', sans-serif;">Test set</p>
+            <p class="font-bold text-sm sm:text-base text-blue-700 font-mono">New tracks and listeners</p>
+          </div>
+        </div>
+      </article>
     </div>
   </main>
 

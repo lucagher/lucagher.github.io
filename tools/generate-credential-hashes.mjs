@@ -54,7 +54,6 @@ const teamPasswords = {
 };
 
 const adminPassword = process.env.ADMIN_PASSWORD || '';
-const githubToken = process.env.SECRET_TOKEN || '';
 const supabaseUrl = process.env.SUPABASE_URL || '';
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
 
@@ -63,7 +62,6 @@ const missing = Object.entries(teamPasswords)
   .filter(([, v]) => !v)
   .map(([k]) => k);
 if (!adminPassword) missing.push('ADMIN_PASSWORD');
-if (!githubToken) missing.push('SECRET_TOKEN');
 if (!supabaseUrl) missing.push('SUPABASE_URL');
 if (!supabaseAnonKey) missing.push('SUPABASE_ANON_KEY');
 if (missing.length) {
@@ -94,7 +92,6 @@ const output = {
     },
   },
   github: {
-    token: githubToken || '',
     repo: process.env.GITHUB_REPO || 'lucagher/lucagher.github.io',
   },
   supabase: {
