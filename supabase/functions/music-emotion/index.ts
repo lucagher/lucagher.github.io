@@ -12,7 +12,6 @@ const responseHeaders = {
 const participantFiles = new Set([
   'train.csv',
   'test.csv',
-  'train_groups.csv',
   'submission_template.csv',
 ]);
 const maxBodyBytes = maxCsvBytes * 2;
@@ -137,7 +136,7 @@ Deno.serve(async (request) => {
         const unavailable = new RequestError(503, 'The variable guide is temporarily unavailable.');
         const { data: guideFile, error: storageError } = await supabase.storage
           .from('music-emotion-data')
-          .download('variable-reference.json');
+          .download('v2/variable-reference.json');
         if (storageError || !guideFile) throw unavailable;
 
         try {
@@ -163,9 +162,10 @@ Deno.serve(async (request) => {
       if (typeof file !== 'string' || !participantFiles.has(file)) {
         throw new RequestError(404, 'This challenge file is unavailable.');
       }
+      const storagePath = file === 'train.csv' ? 'v2/train.csv' : file;
       const { data: signed, error: storageError } = await supabase.storage
         .from('music-emotion-data')
-        .createSignedUrl(file, 60, { download: file });
+        .createSignedUrl(storagePath, 60, { download: file });
       if (storageError || !signed?.signedUrl) {
         throw new RequestError(404, 'This challenge file is unavailable.');
       }

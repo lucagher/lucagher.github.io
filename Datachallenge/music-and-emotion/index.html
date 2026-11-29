@@ -102,7 +102,7 @@
           <div class="file-list">
             <button class="file-button" type="button" data-file="train.csv">
               <span class="file-icon" aria-hidden="true">↓</span>
-              <span><strong>Training Data</strong> <code>train.csv</code><span class="file-detail">Predictors, <code>row_id</code> and the observed <code>valence</code> and <code>arousal</code> targets.</span></span>
+              <span><strong>Training Data</strong> <code>train.csv</code><span class="file-detail">Predictors, identifiers listed in the Dataset Guide, and the observed <code>valence</code> and <code>arousal</code> targets.</span></span>
             </button>
             <button class="file-button" type="button" data-file="test.csv">
               <span class="file-icon" aria-hidden="true">↓</span>
@@ -118,17 +118,6 @@
             <p>Run these lines in the folder containing the downloaded files.</p>
             <pre><code>train &lt;- read.csv("train.csv")
 test &lt;- read.csv("test.csv")</code></pre>
-          </details>
-          <details class="example">
-            <summary>Optional grouped validation</summary>
-            <p>To compare models before submitting, you can create a validation split within <code>train.csv</code>. The training groups file supplies the track and listener IDs for this check.</p>
-            <button class="file-button" type="button" data-file="train_groups.csv">
-              <span class="file-icon" aria-hidden="true">↓</span>
-              <span><strong>Training Groups</strong> <code>train_groups.csv</code></span>
-            </button>
-            <p>Join the files using <code>row_id</code>. Reserve some tracks and some listeners. Fit on rows where neither group is reserved, and validate on rows where both are reserved. Set aside rows with only one reserved group. After choosing your model, fit it on all of <code>train.csv</code>.</p>
-            <pre><code>groups &lt;- read.csv("train_groups.csv")
-validation_data &lt;- merge(train, groups, by = "row_id", sort = FALSE)</code></pre>
           </details>
           <p id="download-message" class="message" role="status"></p>
         </section>
