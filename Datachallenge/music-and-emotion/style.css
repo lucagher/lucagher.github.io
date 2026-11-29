@@ -326,6 +326,61 @@ summary:focus-visible, [role="tabpanel"]:focus-visible {
 
 .file-button > span > code { display: block; margin-top: .2rem; }
 
+.variable-reference { margin-top: 1.4rem; }
+
+.variable-reference h3 {
+  margin: 0 0 .45rem;
+  color: var(--aau-blue);
+  font-size: 1.125rem;
+}
+
+.variable-group {
+  min-width: 0;
+  margin-top: .7rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: #f9fafb;
+}
+
+.variable-group > summary {
+  padding: .75rem .9rem;
+  color: #1e5670;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.variable-group > summary:hover,
+.variable-group[open] > summary { background: #eef5fa; }
+
+.variable-group > p { padding: .65rem .9rem 0; }
+
+.variable-group .table-region { padding: .75rem .9rem; }
+
+.variable-table {
+  margin: 0;
+  table-layout: fixed;
+  background: #fff;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.variable-table thead th:first-child { width: 38%; }
+
+.variable-table th,
+.variable-table td {
+  padding: .6rem .65rem;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.variable-table tbody th { font-weight: 600; }
+
+.variable-table caption {
+  padding: 0 0 .4rem;
+  color: var(--muted);
+  text-align: left;
+}
+
 .message {
   margin: .7rem 0 0;
   color: #11644c;
@@ -426,4 +481,6 @@ p code, .file-detail code { overflow-wrap: anywhere; }
   .info-grid { grid-template-columns: 1fr; }
   .section-tabs button { font-size: .81rem; }
   .file-icon { flex-basis: 1.9rem; height: 1.9rem; }
+  .variable-group .table-region { padding: .55rem; }
+  .variable-table th, .variable-table td { padding: .5rem; }
 }

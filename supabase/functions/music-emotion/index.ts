@@ -13,10 +13,15 @@ const participantFiles = new Set([
   'train.csv',
   'test.csv',
   'train_groups.csv',
-  'feature_dictionary.csv',
   'submission_template.csv',
 ]);
 const maxBodyBytes = maxCsvBytes * 2;
+
+type GuideGroup = {
+  name: string;
+  description: string;
+  columns: { name: string; description: string }[];
+};
 
 class RequestError extends Error {
   readonly status: number;
@@ -119,7 +124,7 @@ Deno.serve(async (request) => {
 
     const body = await requestBody(request);
     const action = body.action;
-    if (action === 'status' || action === 'download') {
+    if (action === 'status' || action === 'download' || action === 'guide') {
       const { data, error } = await supabase.rpc('music_emotion_status', { p_user_id: user.id });
       if (error) databaseError(error, 'status');
       if (!data) {
@@ -127,6 +132,31 @@ Deno.serve(async (request) => {
       }
       if (action === 'status') {
         return json(200, data);
+      }
+      if (action === 'guide') {
+        const unavailable = new RequestError(503, 'The variable guide is temporarily unavailable.');
+        const { data: guideFile, error: storageError } = await supabase.storage
+          .from('music-emotion-data')
+          .download('variable-reference.json');
+        if (storageError || !guideFile) throw unavailable;
+
+        try {
+          const guide: { groups: GuideGroup[] } = JSON.parse(await guideFile.text());
+          const groups = guide.groups.map(({ name, description, columns }) => {
+            if (typeof name !== 'string' || typeof description !== 'string') throw unavailable;
+            return {
+              name,
+              description,
+              columns: columns.map(({ name, description }) => {
+                if (typeof name !== 'string' || typeof description !== 'string') throw unavailable;
+                return { name, description };
+              }),
+            };
+          });
+          return json(200, { groups });
+        } catch {
+          throw unavailable;
+        }
       }
 
       const file = body.file;

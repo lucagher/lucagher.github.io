@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@700&family=Poppins:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="config.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <main id="sign-in" class="login-page">
@@ -89,7 +89,7 @@
           <h2 id="task-title">Prediction Task</h2>
           <p>Both the tracks and the listeners in the test set are new to the model. A listener can annotate several excerpts, and a track can be annotated by several listeners. Keeping both groups separate makes the evaluation reflect that double change.</p>
           <ol class="steps">
-            <li>Download the data and check the column types in the feature dictionary.</li>
+            <li>Download the data and check the column types in the Dataset Guide.</li>
             <li>Use the training groups to build validation splits with held-out tracks and listeners.</li>
             <li>Predict both targets for every test row. Use the template to prepare the CSV and upload it on the Leaderboard tab.</li>
           </ol>
@@ -112,10 +112,6 @@
               <span class="file-icon" aria-hidden="true">↓</span>
               <span><strong>Training Groups</strong> <code>train_groups.csv</code><span class="file-detail">Track, excerpt and listener identifiers for grouped validation. Join to the training data on <code>row_id</code>.</span></span>
             </button>
-            <button class="file-button" type="button" data-file="feature_dictionary.csv">
-              <span class="file-icon" aria-hidden="true">↓</span>
-              <span><strong>Feature Dictionary</strong> <code>feature_dictionary.csv</code><span class="file-detail">Column names, roles, types and descriptions for preprocessing.</span></span>
-            </button>
             <button class="file-button" type="button" data-file="submission_template.csv">
               <span class="file-icon" aria-hidden="true">↓</span>
               <span><strong>Submission Template</strong> <code>submission_template.csv</code><span class="file-detail">The expected header and all test IDs. Fill in both prediction columns.</span></span>
@@ -124,8 +120,8 @@
           <p id="download-message" class="message" role="status"></p>
         </section>
 
-        <section class="card" aria-labelledby="data-title">
-          <h2 id="data-title">Data Information</h2>
+        <section id="dataset-guide" class="card" aria-labelledby="data-title">
+          <h2 id="data-title">Dataset Guide</h2>
           <div class="info-grid">
             <div class="info-card neutral">
               <h3>Audio and track context</h3>
@@ -137,6 +133,13 @@
             </div>
           </div>
           <p>Use <code>key</code>, <code>scale</code>, <code>chord_root</code> and <code>chord_type</code> as categorical codes. Blank cells indicate missing values. Estimate imputations, encodings and scaling from the fitting portion of each validation split, then apply those changes to validation or test rows.</p>
+
+          <section class="variable-reference" aria-labelledby="variable-reference-title">
+            <h3 id="variable-reference-title">Variable Reference</h3>
+            <p>Expand a group to see what each column measures and how to use it.</p>
+            <p id="variable-reference-message" class="message" role="status"></p>
+            <div id="variable-reference-groups"></div>
+          </section>
         </section>
 
         <section class="card" aria-labelledby="validation-title">

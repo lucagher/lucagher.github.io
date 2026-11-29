@@ -60,12 +60,92 @@
     return postJSON(endpoint, { action, ...payload }, data.session.access_token);
   }
 
+  const referenceGroups = element('variable-reference-groups');
+  let referenceRequest = null;
+
+  function renderReferenceGroup(group, index) {
+    const details = document.createElement('details');
+    details.className = 'variable-group';
+    details.open = index === 0;
+
+    const summary = document.createElement('summary');
+    summary.textContent = group.name;
+    details.append(summary);
+    if (group.description) {
+      const description = document.createElement('p');
+      description.textContent = group.description;
+      details.append(description);
+    }
+
+    const region = document.createElement('div');
+    region.className = 'table-region';
+    const table = document.createElement('table');
+    table.className = 'variable-table';
+    table.setAttribute('aria-label', group.name);
+
+    const header = table.createTHead().insertRow();
+    for (const label of ['Variable', 'Description']) {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = label;
+      header.append(cell);
+    }
+
+    const body = table.createTBody();
+    for (const column of group.columns) {
+      const row = body.insertRow();
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      const name = document.createElement('code');
+      name.textContent = column.name;
+      heading.append(name);
+      row.append(heading);
+      row.insertCell().textContent = column.description;
+    }
+
+    region.append(table);
+    details.append(region);
+    return details;
+  }
+
+  async function loadVariableReference() {
+    if (referenceRequest || referenceGroups.childElementCount) return;
+
+    setMessage('variable-reference-message', 'Loading variable reference…');
+    const request = challenge('guide');
+    referenceRequest = request;
+
+    try {
+      const { groups } = await request;
+      if (referenceRequest !== request) return;
+      if (!Array.isArray(groups) || groups.length === 0) {
+        throw new Error('The variable reference is unavailable.');
+      }
+      referenceGroups.replaceChildren(...groups.map(renderReferenceGroup));
+      setMessage('variable-reference-message', '');
+    } catch {
+      if (referenceRequest !== request) return;
+      setMessage('variable-reference-message', 'Could not load the variable reference.', true);
+      const retry = document.createElement('button');
+      retry.className = 'button secondary';
+      retry.type = 'button';
+      retry.textContent = 'Try again';
+      retry.addEventListener('click', () => { void loadVariableReference(); });
+      element('variable-reference-message').append(' ', retry);
+    } finally {
+      if (referenceRequest === request) referenceRequest = null;
+    }
+  }
+
   function selectTab(selectedTab) {
     for (const tab of tabs) {
       const active = tab === selectedTab;
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
       element(tab.getAttribute('aria-controls')).hidden = !active;
+    }
+    if (selectedTab.id === 'dataset-tab' && !dashboard.hidden) {
+      void loadVariableReference();
     }
   }
 
@@ -127,9 +207,9 @@
     ]));
 
     const activeTab = tabs.find((tab) => !tab.hidden && tab.getAttribute('aria-selected') === 'true');
-    selectTab(activeTab || tabs[0]);
     signIn.hidden = true;
     dashboard.hidden = false;
+    selectTab(activeTab || tabs[0]);
   }
 
   function showSignedOut() {
@@ -138,6 +218,9 @@
     element('account-role').textContent = '';
     element('admin-tab').hidden = true;
     selectTab(tabs[0]);
+    referenceRequest = null;
+    referenceGroups.replaceChildren();
+    setMessage('variable-reference-message', '');
     element('leaderboard').tBodies[0].replaceChildren();
     element('teams').tBodies[0].replaceChildren();
     element('submission-form').reset();
