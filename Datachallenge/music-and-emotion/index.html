@@ -87,18 +87,18 @@
 
         <section class="card" aria-labelledby="task-title">
           <h2 id="task-title">Prediction Task</h2>
-          <p>Both the tracks and the listeners in the test set are new to the model. A listener can annotate several excerpts, and a track can be annotated by several listeners. Keeping both groups separate makes the evaluation reflect that double change.</p>
+          <p>The training and test sets are ready to use. The test set contains tracks and listeners absent from training.</p>
           <ol class="steps">
-            <li>Download the data and check the column types in the Dataset Guide.</li>
-            <li>Use the training groups to build validation splits with held-out tracks and listeners.</li>
-            <li>Predict both targets for every test row. Use the template to prepare the CSV and upload it on the Leaderboard tab.</li>
+            <li>Fit your model on <code>train.csv</code> using the observed valence and arousal columns.</li>
+            <li>Predict both values for every row in <code>test.csv</code> and keep its <code>row_id</code>.</li>
+            <li>Fill in the submission template and upload your predictions on the Leaderboard tab.</li>
           </ol>
         </section>
       </div>
 
       <div id="dataset-panel" class="dashboard-section" role="tabpanel" aria-labelledby="dataset-tab" tabindex="0" hidden>
         <section class="card" aria-labelledby="downloads-title">
-          <h2 id="downloads-title">Datasets &amp; Resources</h2>
+          <h2 id="downloads-title">Ready-to-use datasets</h2>
           <div class="file-list">
             <button class="file-button" type="button" data-file="train.csv">
               <span class="file-icon" aria-hidden="true">↓</span>
@@ -108,15 +108,28 @@
               <span class="file-icon" aria-hidden="true">↓</span>
               <span><strong>Test Data</strong> <code>test.csv</code><span class="file-detail">Predictors and <code>row_id</code> for the annotations you will predict.</span></span>
             </button>
-            <button class="file-button" type="button" data-file="train_groups.csv">
-              <span class="file-icon" aria-hidden="true">↓</span>
-              <span><strong>Training Groups</strong> <code>train_groups.csv</code><span class="file-detail">Track, excerpt and listener identifiers for grouped validation. Join to the training data on <code>row_id</code>.</span></span>
-            </button>
             <button class="file-button" type="button" data-file="submission_template.csv">
               <span class="file-icon" aria-hidden="true">↓</span>
               <span><strong>Submission Template</strong> <code>submission_template.csv</code><span class="file-detail">The expected header and all test IDs. Fill in both prediction columns.</span></span>
             </button>
           </div>
+          <details class="example">
+            <summary>Open the two datasets in R</summary>
+            <p>Run these lines in the folder containing the downloaded files.</p>
+            <pre><code>train &lt;- read.csv("train.csv")
+test &lt;- read.csv("test.csv")</code></pre>
+          </details>
+          <details class="example">
+            <summary>Optional grouped validation</summary>
+            <p>To compare models before submitting, you can create a validation split within <code>train.csv</code>. The training groups file supplies the track and listener IDs for this check.</p>
+            <button class="file-button" type="button" data-file="train_groups.csv">
+              <span class="file-icon" aria-hidden="true">↓</span>
+              <span><strong>Training Groups</strong> <code>train_groups.csv</code></span>
+            </button>
+            <p>Join the files using <code>row_id</code>. Reserve some tracks and some listeners. Fit on rows where neither group is reserved, and validate on rows where both are reserved. Set aside rows with only one reserved group. After choosing your model, fit it on all of <code>train.csv</code>.</p>
+            <pre><code>groups &lt;- read.csv("train_groups.csv")
+validation_data &lt;- merge(train, groups, by = "row_id", sort = FALSE)</code></pre>
+          </details>
           <p id="download-message" class="message" role="status"></p>
         </section>
 
@@ -132,7 +145,7 @@
               <p>Broad demographic categories and ordered questionnaire responses describe the listener’s musical experience.</p>
             </div>
           </div>
-          <p>Use <code>key</code>, <code>scale</code>, <code>chord_root</code> and <code>chord_type</code> as categorical codes. Blank cells indicate missing values. Estimate imputations, encodings and scaling from the fitting portion of each validation split, then apply those changes to validation or test rows.</p>
+          <p>Use <code>key</code>, <code>scale</code>, <code>chord_root</code> and <code>chord_type</code> as categorical codes. Blank cells indicate missing values. Estimate imputations, encodings and scaling from the data used to fit the model, then apply the same transformations to the rows you want to predict.</p>
 
           <section class="variable-reference" aria-labelledby="variable-reference-title">
             <h3 id="variable-reference-title">Variable Reference</h3>
@@ -140,20 +153,6 @@
             <p id="variable-reference-message" class="message" role="status"></p>
             <div id="variable-reference-groups"></div>
           </section>
-        </section>
-
-        <section class="card" aria-labelledby="validation-title">
-          <h2 id="validation-title">Grouped Validation</h2>
-          <p>Use <code>track_id</code> and <code>listener_id</code> from <code>train_groups.csv</code> to select held-out groups. Reserve for validation only the rows whose track <em>and</em> listener are both held out. Fit on rows for which neither is held out. Set aside rows with just one held-out group.</p>
-          <p>Use <code>excerpt_id</code> to inspect excerpts within tracks. The identifiers are join keys and grouping variables. Use the supplied predictor columns as model inputs.</p>
-          <details class="example">
-            <summary>Open the CSVs in R</summary>
-            <p>Run this in the folder containing the downloaded CSVs.</p>
-            <pre><code>train &lt;- read.csv("train.csv")
-test &lt;- read.csv("test.csv")
-groups &lt;- read.csv("train_groups.csv")
-validation_data &lt;- merge(train, groups, by = "row_id", sort = FALSE)</code></pre>
-          </details>
         </section>
       </div>
 
