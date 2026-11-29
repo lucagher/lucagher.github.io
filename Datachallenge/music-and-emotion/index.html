@@ -6,106 +6,225 @@
   <title>Music and Emotion | AAU Data Challenges</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@700&family=Poppins:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="config.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
-  <main class="page">
-    <header class="header">
+  <main id="sign-in" class="login-page">
+    <header class="site-header login-header">
       <div>
-        <a class="back-link" href="../">← All challenges</a>
-        <h1>Music and Emotion</h1>
-        <p class="intro">Use audio features and listener profiles to predict valence (how pleasant the music feels) and arousal (how activating it feels).</p>
+        <h1>AAU Data<br>Challenges</h1>
+        <p>Access your competition dashboard</p>
       </div>
-      <img src="../assets/logo2.png" alt="Universität Klagenfurt">
+      <img class="university-logo" src="../assets/logo2.png" alt="Universität Klagenfurt">
     </header>
 
-    <noscript>Enable JavaScript to sign in and use the challenge dashboard.</noscript>
+    <nav class="back-nav" aria-label="AAU Data Challenges">
+      <a class="button secondary" href="../">← Back to Home</a>
+    </nav>
 
-    <section id="sign-in" class="card sign-in" aria-labelledby="sign-in-title">
-      <h2 id="sign-in-title">Sign in</h2>
-      <p>Use the email and password for your challenge account.</p>
+    <section class="card sign-in" aria-labelledby="sign-in-title">
+      <div class="login-intro">
+        <h2 id="sign-in-title">Competition Login</h2>
+        <p>Enter access password for</p>
+        <p class="challenge-name">Music and Emotion</p>
+      </div>
       <form id="login-form" method="post">
-        <label for="email">Email</label>
-        <input id="email" type="email" name="email" autocomplete="username" required>
-        <label for="password">Password</label>
-        <input id="password" type="password" name="password" autocomplete="current-password" required>
-        <button class="button primary" type="submit" disabled>Sign in</button>
+        <label for="password">Access Password</label>
+        <input id="password" type="password" name="password" placeholder="Enter access password"
+               autocomplete="current-password" aria-describedby="login-message" required>
+        <button class="button primary" type="submit" disabled>Access Dashboard →</button>
       </form>
       <p id="login-message" class="message" role="status"></p>
+      <noscript><p class="message error">Enable JavaScript to access the dashboard.</p></noscript>
     </section>
+  </main>
 
-    <div id="dashboard" class="dashboard" hidden>
-      <section class="card workspace" aria-labelledby="dashboard-title">
-        <div>
-          <h2 id="dashboard-title">Challenge dashboard</h2>
-          <p id="account-role"></p>
+  <main id="dashboard" class="dashboard-page" hidden>
+    <header class="site-header dashboard-header">
+      <div>
+        <h1 id="dashboard-title" tabindex="-1">Competition Dashboard</h1>
+        <p class="challenge-name">Music and Emotion</p>
+        <div class="header-actions">
+          <a class="button secondary" href="../">← Back to Home</a>
+          <button id="sign-out" class="button logout" type="button">Logout</button>
         </div>
-        <button id="sign-out" class="button secondary" type="button">Sign out</button>
+        <p id="account-role" class="account-role"></p>
         <p id="account-message" class="message" role="status"></p>
-      </section>
+      </div>
+      <img class="university-logo" src="../assets/logo2.png" alt="Universität Klagenfurt">
+    </header>
 
-      <section class="card" aria-labelledby="downloads-title">
-        <h2 id="downloads-title">Data and files</h2>
-        <ul class="file-list">
-          <li><button class="button secondary" type="button" data-file="train.csv">Training data</button></li>
-          <li><button class="button secondary" type="button" data-file="test.csv">Test data</button></li>
-          <li><button class="button secondary" type="button" data-file="train_groups.csv">Training groups</button></li>
-          <li><button class="button secondary" type="button" data-file="feature_dictionary.csv">Feature dictionary</button></li>
-          <li><button class="button secondary" type="button" data-file="submission_template.csv">Submission template</button></li>
-        </ul>
-        <p id="download-message" class="message" role="status"></p>
-      </section>
+    <nav class="section-navigation" aria-label="Challenge sections">
+      <div class="section-tabs" role="tablist" aria-label="Challenge dashboard">
+        <button id="overview-tab" type="button" role="tab" aria-selected="true" aria-controls="overview-panel">Overview</button>
+        <button id="dataset-tab" type="button" role="tab" aria-selected="false" aria-controls="dataset-panel" tabindex="-1">Dataset</button>
+        <button id="leaderboard-tab" type="button" role="tab" aria-selected="false" aria-controls="leaderboard-panel" tabindex="-1">Leaderboard</button>
+        <button id="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-panel" tabindex="-1" hidden>Admin</button>
+      </div>
+    </nav>
 
-      <section id="submission" class="card" aria-labelledby="submission-title" hidden>
-        <h2 id="submission-title">Submit predictions</h2>
-        <p>Upload one CSV with columns <code>row_id</code>, <code>valence_hat</code> and <code>arousal_hat</code>. Include each test ID once and use predictions from −1 to 1.</p>
-        <p id="submission-closed" class="notice" hidden>Submissions are not open yet.</p>
-        <form id="submission-form" hidden>
-          <label for="predictions">Predictions CSV</label>
-          <input id="predictions" name="predictions" type="file" accept=".csv,text/csv" required>
-          <button class="button primary" type="submit">Submit predictions</button>
-        </form>
-        <p id="submission-message" class="message" role="status"></p>
-      </section>
-
-      <section class="card" aria-labelledby="leaderboard-title">
-        <h2 id="leaderboard-title">Leaderboard</h2>
-        <p>For each annotation, we calculate the Euclidean distance between the predicted and observed pair of scores. We average the distances within each track, then average across tracks. Lower scores are better. The leaderboard shows each team’s best score.</p>
-        <p id="leaderboard-empty" class="notice" hidden>There are no scored submissions yet.</p>
-        <div class="table-region">
-          <table id="leaderboard" aria-labelledby="leaderboard-title" hidden>
-            <thead>
-              <tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Score</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="team-management" class="card" aria-labelledby="teams-title" hidden>
-        <h2 id="teams-title">Teams</h2>
-        <form id="team-form" class="team-form">
-          <div>
-            <label for="team-name">Team name</label>
-            <input id="team-name" name="team-name" type="text" maxlength="80" required>
+    <div class="dashboard-content">
+      <div id="overview-panel" class="dashboard-section" role="tabpanel" aria-labelledby="overview-tab" tabindex="0">
+        <section class="card" aria-labelledby="overview-title">
+          <h2 id="overview-title">Challenge Overview</h2>
+          <p>Build a regression model that predicts how a listener feels when hearing a passage of music. Each row represents one annotation made by one listener at a moment in a track excerpt. Acoustic features summarize the audio around that moment.</p>
+          <p>Return two numerical predictions for each test annotation. You can fit a separate model for each response or use a model that predicts both together.</p>
+          <div class="info-grid">
+            <div class="info-card blue">
+              <h3>Valence</h3>
+              <p>How pleasant the experience feels. The scale runs from −1 (very unpleasant) through 0 (neutral) to +1 (very pleasant).</p>
+            </div>
+            <div class="info-card green">
+              <h3>Arousal</h3>
+              <p>How activating the experience feels. The scale runs from −1 (very calm) through 0 (midpoint) to +1 (highly activating).</p>
+            </div>
           </div>
-          <button class="button primary" type="submit">Create team</button>
-        </form>
-        <p id="team-message" class="message" role="status"></p>
-        <p id="teams-empty" class="notice" hidden>No teams have been created yet.</p>
-        <div class="table-region">
-          <table id="teams" aria-labelledby="teams-title" hidden>
-            <thead>
-              <tr><th scope="col">Team</th><th scope="col">Members</th><th scope="col">Submissions</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
+        </section>
+
+        <section class="card" aria-labelledby="task-title">
+          <h2 id="task-title">Prediction Task</h2>
+          <p>Both the tracks and the listeners in the test set are new to the model. A listener can annotate several excerpts, and a track can be annotated by several listeners. Keeping both groups separate makes the evaluation reflect that double change.</p>
+          <ol class="steps">
+            <li>Download the data and check the column types in the feature dictionary.</li>
+            <li>Use the training groups to build validation splits with held-out tracks and listeners.</li>
+            <li>Predict both targets for every test row. Use the template to prepare the CSV and upload it on the Leaderboard tab.</li>
+          </ol>
+        </section>
+      </div>
+
+      <div id="dataset-panel" class="dashboard-section" role="tabpanel" aria-labelledby="dataset-tab" tabindex="0" hidden>
+        <section class="card" aria-labelledby="downloads-title">
+          <h2 id="downloads-title">Datasets &amp; Resources</h2>
+          <div class="file-list">
+            <button class="file-button" type="button" data-file="train.csv">
+              <span class="file-icon" aria-hidden="true">↓</span>
+              <span><strong>Training Data</strong> <code>train.csv</code><span class="file-detail">Predictors, <code>row_id</code> and the observed <code>valence</code> and <code>arousal</code> targets.</span></span>
+            </button>
+            <button class="file-button" type="button" data-file="test.csv">
+              <span class="file-icon" aria-hidden="true">↓</span>
+              <span><strong>Test Data</strong> <code>test.csv</code><span class="file-detail">Predictors and <code>row_id</code> for the annotations you will predict.</span></span>
+            </button>
+            <button class="file-button" type="button" data-file="train_groups.csv">
+              <span class="file-icon" aria-hidden="true">↓</span>
+              <span><strong>Training Groups</strong> <code>train_groups.csv</code><span class="file-detail">Track, excerpt and listener identifiers for grouped validation. Join to the training data on <code>row_id</code>.</span></span>
+            </button>
+            <button class="file-button" type="button" data-file="feature_dictionary.csv">
+              <span class="file-icon" aria-hidden="true">↓</span>
+              <span><strong>Feature Dictionary</strong> <code>feature_dictionary.csv</code><span class="file-detail">Column names, roles, types and descriptions for preprocessing.</span></span>
+            </button>
+            <button class="file-button" type="button" data-file="submission_template.csv">
+              <span class="file-icon" aria-hidden="true">↓</span>
+              <span><strong>Submission Template</strong> <code>submission_template.csv</code><span class="file-detail">The expected header and all test IDs. Fill in both prediction columns.</span></span>
+            </button>
+          </div>
+          <p id="download-message" class="message" role="status"></p>
+        </section>
+
+        <section class="card" aria-labelledby="data-title">
+          <h2 id="data-title">Data Information</h2>
+          <div class="info-grid">
+            <div class="info-card neutral">
+              <h3>Audio and track context</h3>
+              <p>Acoustic descriptors capture properties such as loudness, timbre, rhythm and harmony. Other fields summarize the track or film context.</p>
+            </div>
+            <div class="info-card neutral">
+              <h3>Listener profile</h3>
+              <p>Broad demographic categories and ordered questionnaire responses describe the listener’s musical experience.</p>
+            </div>
+          </div>
+          <p>Use <code>key</code>, <code>scale</code>, <code>chord_root</code> and <code>chord_type</code> as categorical codes. Blank cells indicate missing values. Estimate imputations, encodings and scaling from the fitting portion of each validation split, then apply those changes to validation or test rows.</p>
+        </section>
+
+        <section class="card" aria-labelledby="validation-title">
+          <h2 id="validation-title">Grouped Validation</h2>
+          <p>Use <code>track_id</code> and <code>listener_id</code> from <code>train_groups.csv</code> to select held-out groups. Reserve for validation only the rows whose track <em>and</em> listener are both held out. Fit on rows for which neither is held out. Set aside rows with just one held-out group.</p>
+          <p>Use <code>excerpt_id</code> to inspect excerpts within tracks. The identifiers are join keys and grouping variables. Use the supplied predictor columns as model inputs.</p>
+          <details class="example">
+            <summary>Open the CSVs in R</summary>
+            <p>Run this in the folder containing the downloaded CSVs.</p>
+            <pre><code>train &lt;- read.csv("train.csv")
+test &lt;- read.csv("test.csv")
+groups &lt;- read.csv("train_groups.csv")
+validation_data &lt;- merge(train, groups, by = "row_id", sort = FALSE)</code></pre>
+          </details>
+        </section>
+      </div>
+
+      <div id="leaderboard-panel" class="dashboard-section" role="tabpanel" aria-labelledby="leaderboard-tab" tabindex="0" hidden>
+        <section id="submission" class="card" aria-labelledby="submission-title">
+          <h2 id="submission-title">Submit Predictions</h2>
+          <p>Upload one comma-separated CSV of at most 256 KiB with the header <code>row_id,valence_hat,arousal_hat</code>. Use each test ID exactly once and provide two finite numbers in [−1, 1]. The scorer matches predictions by ID. Use a decimal point and keep the IDs from the template.</p>
+          <details class="example">
+            <summary>Example CSV and target scaling</summary>
+            <p>These IDs are fictitious. Fill the submission template with your predictions for the actual test IDs.</p>
+            <pre><code>row_id,valence_hat,arousal_hat
+example-a,0.25,-0.10
+example-b,-0.40,0.60</code></pre>
+            <p>If you standardize a target while fitting, convert its predictions back before uploading. For example, with a training mean of 0.20, a standard deviation of 0.40 and a standardized prediction of −0.50, the submitted value is 0.20 + 0.40 × (−0.50) = 0.00.</p>
+          </details>
+          <div id="submission-controls" hidden>
+            <p id="submission-closed" class="notice" hidden>Submissions are not open yet.</p>
+            <form id="submission-form" hidden>
+              <label for="predictions">Upload CSV File</label>
+              <input id="predictions" name="predictions" type="file" accept=".csv,text/csv" required>
+              <button class="button primary" type="submit">Upload Predictions</button>
+            </form>
+            <p id="submission-message" class="message" role="status"></p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="leaderboard-title">
+          <div class="card-heading">
+            <h2 id="leaderboard-title">Leaderboard</h2>
+            <button id="refresh-leaderboard" type="button" class="button secondary">Refresh</button>
+          </div>
+          <p>Teams are ranked by their best score. Lower is better. A score of zero means that every predicted pair matches its observed pair.</p>
+          <details class="example">
+            <summary>How the score is calculated</summary>
+            <p>For each annotation, take the Euclidean distance between the predicted and observed pair of scores.</p>
+            <p><code>distance = √((valence_hat − valence)² + (arousal_hat − arousal)²)</code></p>
+            <p>Average the distances within each track, then average those track means. If one track has errors of 0.20 and 0.40, its mean is 0.30. If a second track has one error of 0.50, the final score is (0.30 + 0.50) ÷ 2 = 0.40.</p>
+          </details>
+          <p id="leaderboard-message" class="message" role="status"></p>
+          <p id="leaderboard-empty" class="notice" hidden>There are no scored submissions yet.</p>
+          <div class="table-region">
+            <table id="leaderboard" aria-labelledby="leaderboard-title" hidden>
+              <thead>
+                <tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Score</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div id="admin-panel" class="dashboard-section" role="tabpanel" aria-labelledby="admin-tab" tabindex="0" hidden>
+        <section id="team-management" class="card" aria-labelledby="teams-title">
+          <h2 id="teams-title">Team Management</h2>
+          <p>Create teams and view their member and submission counts.</p>
+          <form id="team-form" class="team-form">
+            <div>
+              <label for="team-name">Team name</label>
+              <input id="team-name" name="team-name" type="text" maxlength="80" required>
+            </div>
+            <button class="button primary" type="submit">Create Team</button>
+          </form>
+          <p id="team-message" class="message" role="status"></p>
+          <p id="teams-empty" class="notice" hidden>No teams have been created yet.</p>
+          <div class="table-region">
+            <table id="teams" aria-labelledby="teams-title" hidden>
+              <thead>
+                <tr><th scope="col">Team</th><th scope="col">Members</th><th scope="col">Submissions</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 </body>

@@ -4,6 +4,7 @@
   const dashboard = element('dashboard');
   const loginForm = element('login-form');
   const loginButton = loginForm.querySelector('button');
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
   const config = window.MUSIC_EMOTION_CONFIG;
   const scoreFormat = new Intl.NumberFormat('en', {
     minimumFractionDigits: 4,
@@ -23,6 +24,7 @@
 
   const project = new URL(config.supabaseUrl);
   const endpoint = new URL('/functions/v1/music-emotion', project);
+  const loginEndpoint = new URL('/functions/v1/music-emotion-login', project);
   const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
     auth: {
       storage: window.sessionStorage,
@@ -31,26 +33,59 @@
     },
   });
 
-  async function challenge(action, payload = {}) {
-    const { data, error: sessionError } = await client.auth.getSession();
-    if (sessionError || !data.session) {
-      throw new Error('Your session has ended. Sign in again.');
-    }
+  async function postJSON(url, payload, accessToken) {
+    const headers = {
+      'Content-Type': 'application/json',
+      apikey: config.supabaseAnonKey,
+    };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
-    const response = await fetch(endpoint, {
+    const response = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: config.supabaseAnonKey,
-        Authorization: `Bearer ${data.session.access_token}`,
-      },
-      body: JSON.stringify({ action, ...payload }),
+      headers,
+      body: JSON.stringify(payload),
     });
     const result = await response.json().catch(() => null);
     if (!response.ok || !result) {
       throw new Error(result?.error || 'The challenge service is temporarily unavailable.');
     }
     return result;
+  }
+
+  async function challenge(action, payload = {}) {
+    const { data, error } = await client.auth.getSession();
+    if (error || !data.session) {
+      throw new Error('Your session has ended. Sign in again.');
+    }
+    return postJSON(endpoint, { action, ...payload }, data.session.access_token);
+  }
+
+  function selectTab(selectedTab) {
+    for (const tab of tabs) {
+      const active = tab === selectedTab;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      element(tab.getAttribute('aria-controls')).hidden = !active;
+    }
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+
+      const visible = tabs.filter((item) => !item.hidden);
+      const index = visible.indexOf(tab);
+      const next = {
+        ArrowLeft: (index + visible.length - 1) % visible.length,
+        ArrowRight: (index + 1) % visible.length,
+        Home: 0,
+        End: visible.length - 1,
+      }[event.key];
+      event.preventDefault();
+      selectTab(visible[next]);
+      visible[next].focus();
+    });
   }
 
   function renderTable(id, emptyId, rows) {
@@ -75,10 +110,10 @@
     }
 
     element('account-role').textContent = isAdmin ? 'Administrator' : `Team: ${status.team.name}`;
-    element('team-management').hidden = !isAdmin;
-    element('submission').hidden = isAdmin;
-    element('submission-closed').hidden = status.submission_enabled;
-    element('submission-form').hidden = !status.submission_enabled;
+    element('admin-tab').hidden = !isAdmin;
+    element('submission-controls').hidden = isAdmin;
+    element('submission-closed').hidden = isAdmin || status.submission_enabled;
+    element('submission-form').hidden = isAdmin || !status.submission_enabled;
 
     renderTable('leaderboard', 'leaderboard-empty', status.leaderboard.map((entry, index) => [
       index + 1,
@@ -91,6 +126,8 @@
       team.submission_count,
     ]));
 
+    const activeTab = tabs.find((tab) => !tab.hidden && tab.getAttribute('aria-selected') === 'true');
+    selectTab(activeTab || tabs[0]);
     signIn.hidden = true;
     dashboard.hidden = false;
   }
@@ -99,11 +136,13 @@
     dashboard.hidden = true;
     signIn.hidden = false;
     element('account-role').textContent = '';
+    element('admin-tab').hidden = true;
+    selectTab(tabs[0]);
     element('leaderboard').tBodies[0].replaceChildren();
     element('teams').tBodies[0].replaceChildren();
     element('submission-form').reset();
     element('team-form').reset();
-    for (const id of ['account-message', 'download-message', 'submission-message', 'team-message']) {
+    for (const id of ['account-message', 'download-message', 'submission-message', 'leaderboard-message', 'team-message']) {
       setMessage(id, '');
     }
   }
@@ -131,13 +170,17 @@
   loginForm.addEventListener('submit', (event) => {
     event.preventDefault();
     void runAction(loginButton, 'login-message', async () => {
-      const { error } = await client.auth.signInWithPassword({
-        email: element('email').value.trim(),
-        password: element('password').value,
-      });
-      element('password').value = '';
+      const input = element('password');
+      const password = input.value;
+      input.value = '';
+      const { access_token, refresh_token } = await postJSON(loginEndpoint, { password });
+      if (!access_token || !refresh_token) {
+        throw new Error('Your session could not be started. Try signing in again.');
+      }
+      const { error } = await client.auth.setSession({ access_token, refresh_token });
       if (error) throw error;
       await loadDashboard();
+      element('dashboard-title').focus();
     });
   });
 
@@ -148,7 +191,7 @@
       if (error) throw error;
       showSignedOut();
       setMessage('login-message', 'Signed out.');
-      element('email').focus();
+      element('password').focus();
     });
   });
 
@@ -183,6 +226,14 @@
       submissionForm.reset();
       setMessage('submission-message', `Submission scored: ${scoreFormat.format(result.score)}.`);
       await refreshAfterChange();
+    });
+  });
+
+  const refresh = element('refresh-leaderboard');
+  refresh.addEventListener('click', () => {
+    void runAction(refresh, 'leaderboard-message', async () => {
+      await loadDashboard();
+      setMessage('leaderboard-message', 'Leaderboard updated.');
     });
   });
 
