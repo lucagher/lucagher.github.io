@@ -6,11 +6,11 @@
   <title>Music and Emotion | AAU Data Challenges</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@700&family=Poppins:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@700&family=Poppins:wght@400;500;600;700;800&family=Source+Code+Pro:wght@600&display=swap">
+  <link rel="stylesheet" href="style.css?v=7">
   <script src="config.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="app.js?v=6" defer></script>
+  <script src="app.js?v=7" defer></script>
   <script src="affect-plot.js" defer></script>
 </head>
 <body>
@@ -199,6 +199,7 @@ test &lt;- read.csv("test.csv")</code></pre>
       <div id="leaderboard-panel" class="dashboard-section" role="tabpanel" aria-labelledby="leaderboard-tab" tabindex="0" hidden>
         <section id="submission" class="card" aria-labelledby="submission-title">
           <h2 id="submission-title">Submit Predictions</h2>
+          <p class="submission-deadline">Deadline <time id="submission-deadline" datetime="2027-01-20T23:00:00+01:00">20 Jan 2027, 23:00 CET</time></p>
           <div id="submission-controls" hidden>
             <p id="submission-closed" class="notice" hidden>Submissions are not open yet.</p>
             <p id="submission-preview-note" class="notice" hidden>Check a CSV to see its score privately.</p>
@@ -241,7 +242,7 @@ example-b,-0.40,0.60</code></pre>
           <div class="table-region ranking-table">
             <table id="leaderboard" aria-labelledby="leaderboard-title" hidden>
               <thead>
-                <tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Best score</th><th scope="col">Entries</th></tr>
+                <tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Best score</th><th scope="col">Entries</th><th scope="col" aria-label="Last submission in Italian time">Last<span class="ranking-last-label"> submission</span></th></tr>
               </thead>
               <tbody></tbody>
             </table>

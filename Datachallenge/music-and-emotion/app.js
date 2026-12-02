@@ -18,6 +18,18 @@
     minimumFractionDigits: 4,
     maximumFractionDigits: 6,
   });
+  const dateFormat = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Rome',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  const timeFormat = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Rome',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
 
   function setMessage(id, text, isError = false) {
     const message = element(id);
@@ -180,6 +192,17 @@
     return emoji ? `${emoji} ${name}` : name;
   }
 
+  function renderTimestamp(time, value, multiline = false) {
+    if (!time || typeof value !== 'string') return false;
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return false;
+
+    time.dateTime = date.toISOString();
+    const separator = multiline ? document.createElement('br') : ', ';
+    time.replaceChildren(dateFormat.format(date), separator, timeFormat.format(date));
+    return true;
+  }
+
   function renderLeaderboard(entries) {
     const body = leaderboard.tBodies[0];
     body.replaceChildren();
@@ -204,6 +227,15 @@
       const teamSubmissions = entry.submission_count ?? 0;
       row.insertCell().textContent = String(teamSubmissions);
       submissionCount += teamSubmissions;
+
+      const lastSubmission = row.insertCell();
+      const timestamp = document.createElement('time');
+      timestamp.className = 'ranking-timestamp';
+      if (renderTimestamp(timestamp, entry.last_submitted_at, true)) {
+        lastSubmission.append(timestamp);
+      } else {
+        lastSubmission.textContent = '—';
+      }
     }
     leaderboard.hidden = entries.length === 0;
     element('leaderboard-empty').hidden = entries.length !== 0;
@@ -224,7 +256,12 @@
     participantEmoji.value = isAdmin ? '' : status.team.emoji || '';
     previewSubmission = isAdmin;
     element('submission-controls').hidden = false;
-    element('submission-closed').hidden = status.submission_enabled;
+    renderTimestamp(element('submission-deadline'), status.submission_deadline);
+    const submissionClosed = element('submission-closed');
+    submissionClosed.hidden = status.submission_enabled;
+    submissionClosed.textContent = status.submission_deadline_passed
+      ? 'The submission deadline has passed.'
+      : 'Submissions are not open yet.';
     element('submission-preview-note').hidden = !previewSubmission || !status.submission_enabled;
     submissionForm.hidden = !status.submission_enabled;
     submissionButton.textContent = previewSubmission ? 'Check Submission' : 'Upload Predictions';

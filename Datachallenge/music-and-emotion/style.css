@@ -1,18 +1,4 @@
 @font-face {
-  font-family: "Latin Modern Roman";
-  src: url("fonts/lmroman10-regular.otf") format("opentype");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Latin Modern Roman";
-  src: url("fonts/lmroman10-bold.otf") format("opentype");
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Latin Modern Math";
   src: url("fonts/latinmodern-math.otf") format("opentype");
   font-display: swap;
@@ -25,7 +11,7 @@
   --ink: #1f2937;
   --muted: #4b5563;
   --line: #e5e7eb;
-  --academic-serif: "Latin Modern Roman", Georgia, serif;
+  --team-font: "Source Code Pro", ui-monospace, monospace;
   font-family: Inter, sans-serif;
   color: var(--ink);
   background: #fff;
@@ -98,7 +84,9 @@ p + p { margin-top: .8rem; }
 
 .card h2 {
   margin: 0 0 1rem;
-  font: 700 clamp(1.35rem, 2.7vw, 1.7rem)/1.2 var(--academic-serif);
+  font-size: clamp(1.15rem, 2.7vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--aau-blue);
 }
 
@@ -122,7 +110,7 @@ p + p { margin-top: .8rem; }
 
 .dashboard-header h1 {
   margin: 0 0 .6rem;
-  font: 700 clamp(1.85rem, 4vw, 2.5rem)/1.15 var(--academic-serif);
+  font: 700 clamp(1.75rem, 4vw, 2.25rem)/1.2 Lato, sans-serif;
   color: var(--aau-blue);
 }
 
@@ -722,14 +710,34 @@ p code, .file-detail code { overflow-wrap: anywhere; }
   padding: .9rem clamp(.35rem, 1.5vw, 1.2rem);
 }
 
-.ranking-table th:first-child { width: 14%; }
+.ranking-table th:first-child { width: 12%; }
+.ranking-table th:nth-child(3) { width: 15%; }
+.ranking-table th:nth-child(4) { width: 12%; }
+.ranking-table th:last-child { width: 24%; }
 
-.ranking-table th:nth-last-child(-n+2) {
-  width: 17%;
+.ranking-table :is(th, td):is(:nth-child(3), :nth-child(4)) {
   text-align: center;
 }
 
-.ranking-table td:nth-last-child(-n+2) { text-align: center; }
+.ranking-table td:last-child {
+  font-size: .85em;
+  color: var(--muted);
+}
+
+.ranking-timestamp { display: inline-block; line-height: 1.35; }
+
+.submission-deadline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .25rem .55rem;
+  padding: .35rem .65rem;
+  border-radius: .4rem;
+  background: #eef5fa;
+  color: var(--aau-blue);
+  font-size: .88rem;
+}
+
+.submission-deadline time { font-weight: 700; }
 
 .ranking-table tbody tr:nth-child(odd) { background: var(--aau-gray); }
 
@@ -737,6 +745,7 @@ p code, .file-detail code { overflow-wrap: anywhere; }
 
 .ranking-table tbody td:nth-child(2) {
   overflow-wrap: anywhere;
+  font-family: var(--team-font);
   font-weight: 600;
 }
 
@@ -762,23 +771,12 @@ p code, .file-detail code { overflow-wrap: anywhere; }
   #submission-form .upload-button { width: 100%; }
   .ranking-table { font-size: .79rem; }
   .ranking-table th, .ranking-table td { padding: .7rem .35rem; }
-  .ranking-table th:nth-last-child(-n+2) { width: 20%; }
-  .ranking-card .card-heading { gap: .35rem; }
-}
-
-.dashboard-header .challenge-name,
-.info-card h3,
-.variable-reference h3 {
-  font-family: var(--academic-serif);
-  font-weight: 700;
-}
-
-.ranking-table tbody td:nth-last-child(-n+2),
-.ranking-totals dd,
-.affect-card output {
-  font-family: var(--academic-serif);
-  font-size: 1.08rem;
-  font-variant-numeric: lining-nums tabular-nums;
+  .ranking-table th:first-child { width: 13%; }
+  .ranking-table th:nth-child(3) { width: 16%; }
+  .ranking-table th:nth-child(4) { width: 16%; }
+  .ranking-table th:last-child { width: 24%; }
+  .ranking-last-label { display: none; }
+  .ranking-card .card-heading { flex-wrap: wrap; gap: .5rem; }
 }
 
 math {

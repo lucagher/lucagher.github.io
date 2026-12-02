@@ -76,7 +76,7 @@ async function requestBody(request: Request): Promise<Record<string, unknown>> {
 }
 
 function databaseError(
-  error: { code?: string },
+  error: { code?: string; message?: string },
   action: 'status' | 'submit' | 'preview_submission' | 'create_team' | 'set_team_emoji',
 ): never {
   if (error.code === '42501') {
@@ -87,7 +87,8 @@ function databaseError(
   }
   if (action === 'submit' || action === 'preview_submission') {
     if (error.code === '55000') {
-      throw new RequestError(409, 'Submissions are not open yet.');
+      const deadlinePassed = action === 'submit' && error.message === 'The submission deadline has passed.';
+      throw new RequestError(409, deadlinePassed ? 'The submission deadline has passed.' : 'Submissions are not open yet.');
     }
     if (error.code === '22023') {
       throw new RequestError(400, 'Use each row_id from the submission template exactly once.');
