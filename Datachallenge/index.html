@@ -198,8 +198,8 @@
       border-left-color: #10b981;
     }
     
-    .competition-card.coming-soon {
-      border-left-color: #f59e0b;
+    .competition-card.closed {
+      border-left-color: #ef4444;
     }
     
     .status-badge {
@@ -217,9 +217,9 @@
       color: #065f46;
     }
     
-    .status-coming {
-      background: #fef3c7;
-      color: #92400e;
+    .status-closed {
+      background: #fee2e2;
+      color: #991b1b;
     }
   </style>
 </head>
@@ -259,10 +259,10 @@
     </div>
 
     <div class="flex flex-col items-center justify-center gap-6 px-2 sm:flex-row sm:items-stretch sm:px-0">
-      <!-- Active Competition -->
-      <div class="competition-card active cursor-pointer w-full max-w-md" onclick="window.location.href='login.html?competition=fitbit'">
+      <!-- Fitbit challenge -->
+      <div class="competition-card closed cursor-pointer w-full max-w-md" onclick="window.location.href='login.html?competition=fitbit'">
         <div class="flex items-center justify-between mb-4">
-          <span class="status-badge status-active">Active</span>
+          <span class="status-badge status-closed">Closed</span>
           <div class="text-2xl">🏃</div>
         </div>
         
@@ -289,10 +289,10 @@
         </div>
       </div>
 
-      <!-- Upcoming Competition -->
-      <article class="competition-card coming-soon w-full max-w-md" aria-labelledby="music-emotion-title">
+      <!-- Music and Emotion challenge -->
+      <article class="competition-card active w-full max-w-md" aria-labelledby="music-emotion-title">
         <div class="flex items-center justify-between mb-4">
-          <span class="status-badge status-coming">Coming Soon</span>
+          <span class="status-badge status-active">Active</span>
           <div class="text-2xl" aria-hidden="true">🎵</div>
         </div>
 
