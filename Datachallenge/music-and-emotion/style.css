@@ -769,8 +769,11 @@ p code, .file-detail code { overflow-wrap: anywhere; }
 
 @media (max-width: 35rem) {
   #submission-form .upload-button { width: 100%; }
+  .ranking-card { min-width: 0; }
   .ranking-table { font-size: .79rem; }
-  .ranking-table th, .ranking-table td { padding: .7rem .35rem; }
+  .ranking-table table { table-layout: auto; min-width: 20rem; }
+  .ranking-table th, .ranking-table td { padding: .7rem .25rem; }
+  .ranking-table tbody td:nth-child(3), .ranking-timestamp { white-space: nowrap; }
   .ranking-table th:first-child { width: 13%; }
   .ranking-table th:nth-child(3) { width: 16%; }
   .ranking-table th:nth-child(4) { width: 16%; }
