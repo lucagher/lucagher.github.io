@@ -7,10 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@700&family=Poppins:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="config.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
+  <script src="affect-plot.js" defer></script>
 </head>
 <body>
   <main id="sign-in" class="login-page">
@@ -81,6 +82,57 @@
             <div class="info-card green">
               <h3>Arousal</h3>
               <p>How activating the experience feels. The scale runs from −1 (very calm) through 0 (midpoint) to +1 (highly activating).</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card affect-card" aria-labelledby="affect-title">
+          <h2 id="affect-title">The affect circumplex</h2>
+          <div class="affect-layout">
+            <figure class="affect-figure">
+              <svg viewBox="0 0 390 388" role="img" aria-labelledby="affect-svg-title affect-svg-description">
+                <title id="affect-svg-title">Valence and arousal circumplex</title>
+                <desc id="affect-svg-description">Valence runs horizontally from unpleasant to pleasant, and arousal vertically from calm to activated. The line from the observed point to the predicted point represents the scoring error.</desc>
+                <circle class="affect-disc" cx="195" cy="195" r="138"/>
+                <circle class="affect-ring" cx="195" cy="195" r="100"/>
+                <circle class="affect-ring" cx="195" cy="195" r="62"/>
+                <path class="affect-axis" d="M57 195H333 M195 57V333"/>
+                <path class="affect-tick" d="M57 190V200 M333 190V200 M190 57H200 M190 333H200"/>
+                <text x="195" y="23" class="affect-axis-title">AROUSAL</text>
+                <text x="195" y="43">Activated +1</text>
+                <text x="195" y="354">Calm −1</text>
+                <text x="195" y="379" class="affect-axis-title">VALENCE</text>
+                <text x="51" y="217" text-anchor="start">−1</text>
+                <text x="339" y="217" text-anchor="end">+1</text>
+                <text x="205" y="212" text-anchor="start">0</text>
+                <text x="85" y="91">Tense</text>
+                <text x="305" y="91">Excited</text>
+                <text x="85" y="310">Sad</text>
+                <text x="305" y="310">Relaxed</text>
+                <circle class="affect-origin" cx="195" cy="195" r="3"/>
+                <line id="affect-gap" class="affect-gap" x1="264" y1="105.3" x2="215.7" y2="146.7"/>
+                <circle class="affect-observed" cx="264" cy="105.3" r="6"/>
+                <circle id="affect-predicted" class="affect-predicted" cx="215.7" cy="146.7" r="9"/>
+              </svg>
+              <figcaption>Illustrative ratings. Emotion words mark examples in each quadrant.</figcaption>
+            </figure>
+            <div class="affect-controls">
+              <p>Move the predicted point to see how its distance from the observed rating changes.</p>
+              <p class="affect-legend"><span class="affect-dot observed" aria-hidden="true"></span>Observed <strong>(0.50, 0.65)</strong></p>
+              <p class="affect-legend"><span class="affect-dot predicted" aria-hidden="true"></span>Predicted</p>
+              <div class="affect-sliders">
+                <div>
+                  <label for="affect-valence">Valence <output id="affect-valence-value" for="affect-valence">0.15</output></label>
+                  <input id="affect-valence" type="range" min="-1" max="1" step="0.05" value="0.15">
+                  <div class="affect-scale" aria-hidden="true"><span>Unpleasant</span><span>Pleasant</span></div>
+                </div>
+                <div>
+                  <label for="affect-arousal">Arousal <output id="affect-arousal-value" for="affect-arousal">0.35</output></label>
+                  <input id="affect-arousal" type="range" min="-1" max="1" step="0.05" value="0.35">
+                  <div class="affect-scale" aria-hidden="true"><span>Calm</span><span>Activated</span></div>
+                </div>
+              </div>
+              <p class="affect-distance"><label for="affect-distance">Error for this annotation</label><output id="affect-distance" for="affect-valence affect-arousal">0.461</output></p>
             </div>
           </div>
         </section>
@@ -180,6 +232,24 @@ example-b,-0.40,0.60</code></pre>
             <p><code>distance = √((valence_hat − valence)² + (arousal_hat − arousal)²)</code></p>
             <p>Average the distances within each track, then average those track means. If one track has errors of 0.20 and 0.40, its mean is 0.30. If a second track has one error of 0.50, the final score is (0.30 + 0.50) ÷ 2 = 0.40.</p>
           </details>
+          <form id="participant-emoji-form" class="team-form team-emoji-form" hidden>
+            <div>
+              <label for="participant-emoji">Your team emoji</label>
+              <input id="participant-emoji" type="text" list="team-emoji-suggestions" maxlength="64"
+                     autocomplete="off" aria-describedby="participant-emoji-hint">
+            </div>
+            <button type="submit" class="button secondary">Save emoji</button>
+            <p id="participant-emoji-hint" class="team-emoji-hint">Choose or paste one emoji. Leave it blank to clear.</p>
+            <p id="participant-emoji-message" class="message" role="status"></p>
+          </form>
+          <datalist id="team-emoji-suggestions">
+            <option value="🎵"></option>
+            <option value="🎧"></option>
+            <option value="✨"></option>
+            <option value="📈"></option>
+            <option value="🚀"></option>
+            <option value="🎯"></option>
+          </datalist>
           <p id="leaderboard-message" class="message" role="status"></p>
           <p id="leaderboard-empty" class="notice" hidden>There are no scored submissions yet.</p>
           <div class="table-region">
@@ -205,6 +275,20 @@ example-b,-0.40,0.60</code></pre>
             <button class="button primary" type="submit">Create Team</button>
           </form>
           <p id="team-message" class="message" role="status"></p>
+          <form id="admin-emoji-form" class="team-form team-emoji-form" hidden>
+            <div>
+              <label for="team-emoji-team">Choose team</label>
+              <select id="team-emoji-team" required></select>
+            </div>
+            <div>
+              <label for="admin-emoji">Team emoji</label>
+              <input id="admin-emoji" type="text" list="team-emoji-suggestions" maxlength="64"
+                     autocomplete="off" aria-describedby="admin-emoji-hint">
+            </div>
+            <button type="submit" class="button secondary">Save emoji</button>
+            <p id="admin-emoji-hint" class="team-emoji-hint">Choose or paste one emoji. Leave it blank to clear.</p>
+            <p id="admin-emoji-message" class="message" role="status"></p>
+          </form>
           <p id="teams-empty" class="notice" hidden>No teams have been created yet.</p>
           <div class="table-region">
             <table id="teams" aria-labelledby="teams-title" hidden>

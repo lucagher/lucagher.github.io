@@ -182,6 +182,35 @@
     element(emptyId).hidden = rows.length !== 0;
   }
 
+  const adminEmojiForm = element('admin-emoji-form');
+  const adminEmojiTeam = element('team-emoji-team');
+  const adminEmoji = element('admin-emoji');
+  const participantEmojiForm = element('participant-emoji-form');
+  const participantEmoji = element('participant-emoji');
+
+  function displayTeam(name, emoji) {
+    return emoji ? `${emoji} ${name}` : name;
+  }
+
+  function showSelectedEmoji() {
+    adminEmoji.value = adminEmojiTeam.selectedOptions[0]?.dataset.emoji || '';
+  }
+
+  function renderAdminEmojiForm(teams) {
+    const currentTeamId = adminEmojiTeam.value;
+    const options = teams.map((team) => {
+      const option = document.createElement('option');
+      option.value = team.id;
+      option.textContent = displayTeam(team.name, team.emoji);
+      option.dataset.emoji = team.emoji || '';
+      return option;
+    });
+    adminEmojiTeam.replaceChildren(...options);
+    if (teams.some((team) => team.id === currentTeamId)) adminEmojiTeam.value = currentTeamId;
+    showSelectedEmoji();
+    adminEmojiForm.hidden = teams.length === 0;
+  }
+
   async function loadDashboard() {
     const status = await challenge('status');
     const isAdmin = status.role === 'admin';
@@ -189,7 +218,13 @@
       throw new Error('Your account is not assigned to this challenge.');
     }
 
-    element('account-role').textContent = isAdmin ? 'Administrator' : `Team: ${status.team.name}`;
+    element('account-role').textContent = isAdmin
+      ? 'Administrator'
+      : `Team: ${displayTeam(status.team.name, status.team.emoji)}`;
+    participantEmojiForm.hidden = isAdmin;
+    participantEmoji.value = isAdmin ? '' : status.team.emoji || '';
+    const teams = status.teams || [];
+    renderAdminEmojiForm(isAdmin ? teams : []);
     element('admin-tab').hidden = !isAdmin;
     element('submission-controls').hidden = isAdmin;
     element('submission-closed').hidden = isAdmin || status.submission_enabled;
@@ -197,11 +232,11 @@
 
     renderTable('leaderboard', 'leaderboard-empty', status.leaderboard.map((entry, index) => [
       index + 1,
-      entry.team_name,
+      displayTeam(entry.team_name, entry.emoji),
       scoreFormat.format(entry.score),
     ]));
-    renderTable('teams', 'teams-empty', (status.teams || []).map((team) => [
-      team.name,
+    renderTable('teams', 'teams-empty', teams.map((team) => [
+      displayTeam(team.name, team.emoji),
       team.member_count,
       team.submission_count,
     ]));
@@ -225,7 +260,11 @@
     element('teams').tBodies[0].replaceChildren();
     element('submission-form').reset();
     element('team-form').reset();
-    for (const id of ['account-message', 'download-message', 'submission-message', 'leaderboard-message', 'team-message']) {
+    participantEmojiForm.reset();
+    participantEmojiForm.hidden = true;
+    renderAdminEmojiForm([]);
+    for (const id of ['account-message', 'download-message', 'submission-message', 'leaderboard-message',
+      'team-message', 'admin-emoji-message', 'participant-emoji-message']) {
       setMessage(id, '');
     }
   }
@@ -332,6 +371,25 @@
       await refreshAfterChange();
     });
   });
+
+  adminEmojiTeam.addEventListener('change', () => {
+    showSelectedEmoji();
+    setMessage('admin-emoji-message', '');
+  });
+
+  for (const { form, input, team, message } of [
+    { form: participantEmojiForm, input: participantEmoji, team: null, message: 'participant-emoji-message' },
+    { form: adminEmojiForm, input: adminEmoji, team: adminEmojiTeam, message: 'admin-emoji-message' },
+  ]) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void runAction(form.querySelector('button'), message, async () => {
+        await challenge('set_team_emoji', { emoji: input.value, team_id: team?.value || null });
+        setMessage(message, 'Team emoji saved.');
+        await refreshAfterChange();
+      });
+    });
+  }
 
   client.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') showSignedOut();

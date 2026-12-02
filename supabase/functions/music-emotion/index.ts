@@ -15,6 +15,9 @@ const participantFiles = new Set([
   'submission_template.csv',
 ]);
 const maxBodyBytes = maxCsvBytes * 2;
+const emojiSegmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+const teamEmojiPattern = /^(?:\p{RGI_Emoji}|[\p{Emoji}&&\p{Extended_Pictographic}])$/v;
+const teamIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 type GuideGroup = {
   name: string;
@@ -72,7 +75,10 @@ async function requestBody(request: Request): Promise<Record<string, unknown>> {
   throw new RequestError(400, 'The request needs a JSON object.');
 }
 
-function databaseError(error: { code?: string }, action: 'status' | 'submit' | 'create_team'): never {
+function databaseError(
+  error: { code?: string },
+  action: 'status' | 'submit' | 'create_team' | 'set_team_emoji',
+): never {
   if (error.code === '42501') {
     throw new RequestError(403, 'You do not have access to this action.');
   }
@@ -87,6 +93,12 @@ function databaseError(error: { code?: string }, action: 'status' | 'submit' | '
   }
   if (action === 'create_team' && error.code === '22023') {
     throw new RequestError(400, 'Enter a team name with 1 to 80 characters.');
+  }
+  if (action === 'set_team_emoji' && error.code === 'P0002') {
+    throw new RequestError(404, 'Team not found.');
+  }
+  if (action === 'set_team_emoji' && error.code === '22023') {
+    throw new RequestError(400, 'Choose a team and enter one emoji, or leave it blank to clear.');
   }
   console.error('Music and Emotion database operation failed', action, error.code);
   throw new RequestError(500, 'The challenge is temporarily unavailable.');
@@ -182,6 +194,28 @@ Deno.serve(async (request) => {
         p_name: name,
       });
       if (error) databaseError(error, 'create_team');
+      return json(200, data);
+    }
+
+    if (action === 'set_team_emoji') {
+      const teamId = body.team_id ?? null;
+      if (teamId !== null && (typeof teamId !== 'string' || !teamIdPattern.test(teamId))) {
+        throw new RequestError(400, 'Choose a valid team.');
+      }
+      const input = body.emoji;
+      if (input !== null && (typeof input !== 'string' || input.length > 64)) {
+        throw new RequestError(400, 'Enter one emoji, or leave it blank to clear.');
+      }
+      const emoji = typeof input === 'string' ? input.trim() || null : null;
+      if (emoji && (!teamEmojiPattern.test(emoji) || [...emojiSegmenter.segment(emoji)].length !== 1)) {
+        throw new RequestError(400, 'Enter one emoji, or leave it blank to clear.');
+      }
+      const { data, error } = await supabase.rpc('music_emotion_set_team_emoji', {
+        p_user_id: user.id,
+        p_team_id: teamId,
+        p_emoji: emoji,
+      });
+      if (error) databaseError(error, 'set_team_emoji');
       return json(200, data);
     }
 
