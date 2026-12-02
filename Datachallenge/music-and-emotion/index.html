@@ -7,9 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@700&family=Poppins:wght@400;500;600;700;800&family=Source+Code+Pro:wght@600&display=swap">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <script src="config.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" defer></script>
   <script src="app.js?v=7" defer></script>
   <script src="affect-plot.js" defer></script>
 </head>
@@ -267,23 +267,56 @@ example-b,-0.40,0.60</code></pre>
           </datalist>
           <details class="example">
             <summary>How the score is calculated</summary>
-            <p>For each annotation, take the Euclidean distance between the predicted and observed pair of scores.</p>
+            <p>For each test annotation <math><mi>i</mi></math>, calculate the Euclidean distance between the predicted and observed ratings.</p>
             <math class="score-equation" display="block">
-              <mi>d</mi><mo>=</mo>
+              <msub><mi>d</mi><mi>i</mi></msub><mo>=</mo>
               <msqrt>
                 <msup>
-                  <mrow><mo>(</mo><mover accent="true"><mi>V</mi><mo>^</mo></mover><mo>−</mo><mi>V</mi><mo>)</mo></mrow>
+                  <mrow>
+                    <mo>(</mo>
+                    <msub><mover accent="true"><mi>V</mi><mo>^</mo></mover><mi>i</mi></msub>
+                    <mo>−</mo><msub><mi>V</mi><mi>i</mi></msub>
+                    <mo>)</mo>
+                  </mrow>
                   <mn>2</mn>
                 </msup>
                 <mo>+</mo>
                 <msup>
-                  <mrow><mo>(</mo><mover accent="true"><mi>A</mi><mo>^</mo></mover><mo>−</mo><mi>A</mi><mo>)</mo></mrow>
+                  <mrow>
+                    <mo>(</mo>
+                    <msub><mover accent="true"><mi>A</mi><mo>^</mo></mover><mi>i</mi></msub>
+                    <mo>−</mo><msub><mi>A</mi><mi>i</mi></msub>
+                    <mo>)</mo>
+                  </mrow>
                   <mn>2</mn>
                 </msup>
               </msqrt>
             </math>
-            <p>Here <math><mi>V</mi></math> and <math><mi>A</mi></math> are observed ratings, and the hats indicate predictions.</p>
-            <p>Average the distances within each track, then average those track means. If one track has errors of 0.20 and 0.40, its mean is 0.30. If a second track has one error of 0.50, the final score is (0.30 + 0.50) ÷ 2 = 0.40.</p>
+            <p><math><msub><mi>V</mi><mi>i</mi></msub></math> and <math><msub><mi>A</mi><mi>i</mi></msub></math> are the observed valence and arousal ratings. The hats indicate the corresponding predictions.</p>
+            <p>Average the distances within each track, then average the track means. Each track has the same weight. Lower scores are better.</p>
+            <math class="score-equation" display="block">
+              <mtext>Score</mtext><mo>=</mo>
+              <mfrac>
+                <mn>1</mn>
+                <mrow><mo>|</mo><mi>T</mi><mo>|</mo></mrow>
+              </mfrac>
+              <munder>
+                <mo>∑</mo>
+                <mrow><mi>t</mi><mo>∈</mo><mi>T</mi></mrow>
+              </munder>
+              <mrow>
+                <mo>(</mo>
+                <mfrac><mn>1</mn><msub><mi>n</mi><mi>t</mi></msub></mfrac>
+                <munder>
+                  <mo>∑</mo>
+                  <mrow><mi>i</mi><mo>∈</mo><msub><mi>I</mi><mi>t</mi></msub></mrow>
+                </munder>
+                <msub><mi>d</mi><mi>i</mi></msub>
+                <mo>)</mo>
+              </mrow>
+            </math>
+            <p><math><mi>T</mi></math> is the set of test tracks, <math><msub><mi>I</mi><mi>t</mi></msub></math> is the set of test annotations for track <math><mi>t</mi></math>, and <math><msub><mi>n</mi><mi>t</mi></msub><mo>=</mo><mo>|</mo><msub><mi>I</mi><mi>t</mi></msub><mo>|</mo></math> is the number of those annotations.</p>
+            <p>If one track has distances of 0.20 and 0.40, its mean is 0.30. If a second track has one distance of 0.50, the final score is (0.30 + 0.50) ÷ 2 = 0.40.</p>
           </details>
         </section>
       </div>
