@@ -5,7 +5,12 @@
   const loginForm = element('login-form');
   const loginButton = loginForm.querySelector('button');
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const accountRole = element('account-role');
+  const leaderboard = element('leaderboard');
+  const participantEmojiForm = element('participant-emoji-form');
+  const participantEmoji = element('participant-emoji');
   const config = window.MUSIC_EMOTION_CONFIG;
+  const rankStyles = ['rank-first', 'rank-second', 'rank-third'];
   const scoreFormat = new Intl.NumberFormat('en', {
     minimumFractionDigits: 4,
     maximumFractionDigits: 6,
@@ -168,47 +173,39 @@
     });
   }
 
-  function renderTable(id, emptyId, rows) {
-    const table = element(id);
-    const body = table.tBodies[0];
-    body.replaceChildren();
-    for (const values of rows) {
-      const row = body.insertRow();
-      for (const value of values) {
-        row.insertCell().textContent = String(value);
-      }
-    }
-    table.hidden = rows.length === 0;
-    element(emptyId).hidden = rows.length !== 0;
-  }
-
-  const adminEmojiForm = element('admin-emoji-form');
-  const adminEmojiTeam = element('team-emoji-team');
-  const adminEmoji = element('admin-emoji');
-  const participantEmojiForm = element('participant-emoji-form');
-  const participantEmoji = element('participant-emoji');
-
   function displayTeam(name, emoji) {
     return emoji ? `${emoji} ${name}` : name;
   }
 
-  function showSelectedEmoji() {
-    adminEmoji.value = adminEmojiTeam.selectedOptions[0]?.dataset.emoji || '';
-  }
-
-  function renderAdminEmojiForm(teams) {
-    const currentTeamId = adminEmojiTeam.value;
-    const options = teams.map((team) => {
-      const option = document.createElement('option');
-      option.value = team.id;
-      option.textContent = displayTeam(team.name, team.emoji);
-      option.dataset.emoji = team.emoji || '';
-      return option;
-    });
-    adminEmojiTeam.replaceChildren(...options);
-    if (teams.some((team) => team.id === currentTeamId)) adminEmojiTeam.value = currentTeamId;
-    showSelectedEmoji();
-    adminEmojiForm.hidden = teams.length === 0;
+  function renderLeaderboard(entries) {
+    const body = leaderboard.tBodies[0];
+    body.replaceChildren();
+    let rank = 0;
+    let submissionCount = 0;
+    for (const entry of entries) {
+      const row = body.insertRow();
+      const ranked = Number.isFinite(entry.score);
+      const rankCell = row.insertCell();
+      if (ranked) {
+        rank += 1;
+        const badge = document.createElement('span');
+        badge.classList.add('rank-badge');
+        if (rank <= rankStyles.length) badge.classList.add(rankStyles[rank - 1]);
+        badge.textContent = String(rank);
+        rankCell.append(badge);
+      } else {
+        rankCell.textContent = '—';
+      }
+      row.insertCell().textContent = displayTeam(entry.team_name, entry.emoji);
+      row.insertCell().textContent = ranked ? scoreFormat.format(entry.score) : '—';
+      const teamSubmissions = entry.submission_count ?? 0;
+      row.insertCell().textContent = String(teamSubmissions);
+      submissionCount += teamSubmissions;
+    }
+    leaderboard.hidden = entries.length === 0;
+    element('leaderboard-empty').hidden = entries.length !== 0;
+    element('leaderboard-team-count').textContent = String(entries.length);
+    element('leaderboard-submission-count').textContent = String(submissionCount);
   }
 
   async function loadDashboard() {
@@ -218,28 +215,15 @@
       throw new Error('Your account is not assigned to this challenge.');
     }
 
-    element('account-role').textContent = isAdmin
-      ? 'Administrator'
-      : `Team: ${displayTeam(status.team.name, status.team.emoji)}`;
+    accountRole.hidden = isAdmin;
+    accountRole.textContent = isAdmin ? '' : `Team: ${displayTeam(status.team.name, status.team.emoji)}`;
     participantEmojiForm.hidden = isAdmin;
     participantEmoji.value = isAdmin ? '' : status.team.emoji || '';
-    const teams = status.teams || [];
-    renderAdminEmojiForm(isAdmin ? teams : []);
-    element('admin-tab').hidden = !isAdmin;
     element('submission-controls').hidden = isAdmin;
     element('submission-closed').hidden = isAdmin || status.submission_enabled;
     element('submission-form').hidden = isAdmin || !status.submission_enabled;
 
-    renderTable('leaderboard', 'leaderboard-empty', status.leaderboard.map((entry, index) => [
-      index + 1,
-      displayTeam(entry.team_name, entry.emoji),
-      scoreFormat.format(entry.score),
-    ]));
-    renderTable('teams', 'teams-empty', teams.map((team) => [
-      displayTeam(team.name, team.emoji),
-      team.member_count,
-      team.submission_count,
-    ]));
+    renderLeaderboard(status.leaderboard);
 
     const activeTab = tabs.find((tab) => !tab.hidden && tab.getAttribute('aria-selected') === 'true');
     signIn.hidden = true;
@@ -250,21 +234,18 @@
   function showSignedOut() {
     dashboard.hidden = true;
     signIn.hidden = false;
-    element('account-role').textContent = '';
-    element('admin-tab').hidden = true;
+    accountRole.hidden = true;
+    accountRole.textContent = '';
     selectTab(tabs[0]);
     referenceRequest = null;
     referenceGroups.replaceChildren();
     setMessage('variable-reference-message', '');
-    element('leaderboard').tBodies[0].replaceChildren();
-    element('teams').tBodies[0].replaceChildren();
+    renderLeaderboard([]);
     element('submission-form').reset();
-    element('team-form').reset();
     participantEmojiForm.reset();
     participantEmojiForm.hidden = true;
-    renderAdminEmojiForm([]);
     for (const id of ['account-message', 'download-message', 'submission-message', 'leaderboard-message',
-      'team-message', 'admin-emoji-message', 'participant-emoji-message']) {
+      'participant-emoji-message']) {
       setMessage(id, '');
     }
   }
@@ -359,37 +340,14 @@
     });
   });
 
-  const teamForm = element('team-form');
-  teamForm.addEventListener('submit', (event) => {
+  participantEmojiForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    void runAction(teamForm.querySelector('button'), 'team-message', async () => {
-      const name = element('team-name').value.trim();
-      if (!name) throw new Error('Enter a team name.');
-      const team = await challenge('create_team', { name });
-      teamForm.reset();
-      setMessage('team-message', `Created ${team.name}.`);
+    void runAction(participantEmojiForm.querySelector('button'), 'participant-emoji-message', async () => {
+      await challenge('set_team_emoji', { emoji: participantEmoji.value });
+      setMessage('participant-emoji-message', 'Team emoji saved.');
       await refreshAfterChange();
     });
   });
-
-  adminEmojiTeam.addEventListener('change', () => {
-    showSelectedEmoji();
-    setMessage('admin-emoji-message', '');
-  });
-
-  for (const { form, input, team, message } of [
-    { form: participantEmojiForm, input: participantEmoji, team: null, message: 'participant-emoji-message' },
-    { form: adminEmojiForm, input: adminEmoji, team: adminEmojiTeam, message: 'admin-emoji-message' },
-  ]) {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      void runAction(form.querySelector('button'), message, async () => {
-        await challenge('set_team_emoji', { emoji: input.value, team_id: team?.value || null });
-        setMessage(message, 'Team emoji saved.');
-        await refreshAfterChange();
-      });
-    });
-  }
 
   client.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') showSignedOut();
