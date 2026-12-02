@@ -77,7 +77,7 @@ async function requestBody(request: Request): Promise<Record<string, unknown>> {
 
 function databaseError(
   error: { code?: string },
-  action: 'status' | 'submit' | 'create_team' | 'set_team_emoji',
+  action: 'status' | 'submit' | 'preview_submission' | 'create_team' | 'set_team_emoji',
 ): never {
   if (error.code === '42501') {
     throw new RequestError(403, 'You do not have access to this action.');
@@ -85,11 +85,13 @@ function databaseError(
   if (action === 'create_team' && error.code === '23505') {
     throw new RequestError(409, 'A team with that name already exists.');
   }
-  if (action === 'submit' && error.code === '55000') {
-    throw new RequestError(409, 'Submissions are not open yet.');
-  }
-  if (action === 'submit' && error.code === '22023') {
-    throw new RequestError(400, 'Use each row_id from the submission template exactly once.');
+  if (action === 'submit' || action === 'preview_submission') {
+    if (error.code === '55000') {
+      throw new RequestError(409, 'Submissions are not open yet.');
+    }
+    if (error.code === '22023') {
+      throw new RequestError(400, 'Use each row_id from the submission template exactly once.');
+    }
   }
   if (action === 'create_team' && error.code === '22023') {
     throw new RequestError(400, 'Enter a team name with 1 to 80 characters.');
@@ -219,7 +221,7 @@ Deno.serve(async (request) => {
       return json(200, data);
     }
 
-    if (action === 'submit') {
+    if (action === 'submit' || action === 'preview_submission') {
       const csv = body.csv;
       if (typeof csv !== 'string') {
         throw new RequestError(400, 'Choose a CSV file containing your predictions.');
@@ -234,11 +236,12 @@ Deno.serve(async (request) => {
         throw new RequestError(400, error instanceof Error ? error.message : 'Invalid prediction CSV.');
       }
 
-      const { data, error } = await supabase.rpc('music_emotion_submit', {
+      const scoreRpc = action === 'submit' ? 'music_emotion_submit' : 'music_emotion_preview_submission';
+      const { data, error } = await supabase.rpc(scoreRpc, {
         p_user_id: user.id,
         p_predictions: predictions,
       });
-      if (error) databaseError(error, 'submit');
+      if (error) databaseError(error, action);
       return json(200, data);
     }
 

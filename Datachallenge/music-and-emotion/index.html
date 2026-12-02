@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@700&family=Poppins:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="config.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
   <script src="affect-plot.js" defer></script>
 </head>
 <body>
@@ -201,6 +201,7 @@ test &lt;- read.csv("test.csv")</code></pre>
           <h2 id="submission-title">Submit Predictions</h2>
           <div id="submission-controls" hidden>
             <p id="submission-closed" class="notice" hidden>Submissions are not open yet.</p>
+            <p id="submission-preview-note" class="notice" hidden>Check a CSV to see its score privately.</p>
             <form id="submission-form" hidden>
               <label for="predictions">Upload CSV File</label>
               <input id="predictions" name="predictions" type="file" accept=".csv,text/csv" required>
@@ -266,7 +267,21 @@ example-b,-0.40,0.60</code></pre>
           <details class="example">
             <summary>How the score is calculated</summary>
             <p>For each annotation, take the Euclidean distance between the predicted and observed pair of scores.</p>
-            <p><code>distance = √((valence_hat − valence)² + (arousal_hat − arousal)²)</code></p>
+            <math class="score-equation" display="block">
+              <mi>d</mi><mo>=</mo>
+              <msqrt>
+                <msup>
+                  <mrow><mo>(</mo><mover accent="true"><mi>V</mi><mo>^</mo></mover><mo>−</mo><mi>V</mi><mo>)</mo></mrow>
+                  <mn>2</mn>
+                </msup>
+                <mo>+</mo>
+                <msup>
+                  <mrow><mo>(</mo><mover accent="true"><mi>A</mi><mo>^</mo></mover><mo>−</mo><mi>A</mi><mo>)</mo></mrow>
+                  <mn>2</mn>
+                </msup>
+              </msqrt>
+            </math>
+            <p>Here <math><mi>V</mi></math> and <math><mi>A</mi></math> are observed ratings, and the hats indicate predictions.</p>
             <p>Average the distances within each track, then average those track means. If one track has errors of 0.20 and 0.40, its mean is 0.30. If a second track has one error of 0.50, the final score is (0.30 + 0.50) ÷ 2 = 0.40.</p>
           </details>
         </section>

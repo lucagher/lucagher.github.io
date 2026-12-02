@@ -1,3 +1,23 @@
+@font-face {
+  font-family: "Latin Modern Roman";
+  src: url("fonts/lmroman10-regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Latin Modern Roman";
+  src: url("fonts/lmroman10-bold.otf") format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Latin Modern Math";
+  src: url("fonts/latinmodern-math.otf") format("opentype");
+  font-display: swap;
+}
+
 :root {
   --aau-blue: #276c8a;
   --aau-light-blue: #6699cc;
@@ -5,6 +25,7 @@
   --ink: #1f2937;
   --muted: #4b5563;
   --line: #e5e7eb;
+  --academic-serif: "Latin Modern Roman", Georgia, serif;
   font-family: Inter, sans-serif;
   color: var(--ink);
   background: #fff;
@@ -77,9 +98,7 @@ p + p { margin-top: .8rem; }
 
 .card h2 {
   margin: 0 0 1rem;
-  font-size: clamp(1.15rem, 2.7vw, 1.5rem);
-  font-weight: 600;
-  line-height: 1.3;
+  font: 700 clamp(1.35rem, 2.7vw, 1.7rem)/1.2 var(--academic-serif);
   color: var(--aau-blue);
 }
 
@@ -103,7 +122,7 @@ p + p { margin-top: .8rem; }
 
 .dashboard-header h1 {
   margin: 0 0 .6rem;
-  font: 700 clamp(1.75rem, 4vw, 2.25rem)/1.2 Lato, sans-serif;
+  font: 700 clamp(1.85rem, 4vw, 2.5rem)/1.15 var(--academic-serif);
   color: var(--aau-blue);
 }
 
@@ -745,4 +764,29 @@ p code, .file-detail code { overflow-wrap: anywhere; }
   .ranking-table th, .ranking-table td { padding: .7rem .35rem; }
   .ranking-table th:nth-last-child(-n+2) { width: 20%; }
   .ranking-card .card-heading { gap: .35rem; }
+}
+
+.dashboard-header .challenge-name,
+.info-card h3,
+.variable-reference h3 {
+  font-family: var(--academic-serif);
+  font-weight: 700;
+}
+
+.ranking-table tbody td:nth-last-child(-n+2),
+.ranking-totals dd,
+.affect-card output {
+  font-family: var(--academic-serif);
+  font-size: 1.08rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+math {
+  font-family: "Latin Modern Math", "Cambria Math", math;
+}
+
+.score-equation {
+  margin: .85rem 0;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 4vw, 1.4rem);
 }

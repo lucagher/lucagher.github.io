@@ -9,6 +9,9 @@
   const leaderboard = element('leaderboard');
   const participantEmojiForm = element('participant-emoji-form');
   const participantEmoji = element('participant-emoji');
+  const submissionForm = element('submission-form');
+  const submissionButton = submissionForm.querySelector('button');
+  let previewSubmission = false;
   const config = window.MUSIC_EMOTION_CONFIG;
   const rankStyles = ['rank-first', 'rank-second', 'rank-third'];
   const scoreFormat = new Intl.NumberFormat('en', {
@@ -219,9 +222,12 @@
     accountRole.textContent = isAdmin ? '' : `Team: ${displayTeam(status.team.name, status.team.emoji)}`;
     participantEmojiForm.hidden = isAdmin;
     participantEmoji.value = isAdmin ? '' : status.team.emoji || '';
-    element('submission-controls').hidden = isAdmin;
-    element('submission-closed').hidden = isAdmin || status.submission_enabled;
-    element('submission-form').hidden = isAdmin || !status.submission_enabled;
+    previewSubmission = isAdmin;
+    element('submission-controls').hidden = false;
+    element('submission-closed').hidden = status.submission_enabled;
+    element('submission-preview-note').hidden = !previewSubmission || !status.submission_enabled;
+    submissionForm.hidden = !status.submission_enabled;
+    submissionButton.textContent = previewSubmission ? 'Check Submission' : 'Upload Predictions';
 
     renderLeaderboard(status.leaderboard);
 
@@ -241,7 +247,9 @@
     referenceGroups.replaceChildren();
     setMessage('variable-reference-message', '');
     renderLeaderboard([]);
-    element('submission-form').reset();
+    element('submission-controls').hidden = true;
+    submissionForm.reset();
+    previewSubmission = false;
     participantEmojiForm.reset();
     participantEmojiForm.hidden = true;
     for (const id of ['account-message', 'download-message', 'submission-message', 'leaderboard-message',
@@ -317,18 +325,21 @@
     });
   }
 
-  const submissionForm = element('submission-form');
   submissionForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    void runAction(submissionForm.querySelector('button'), 'submission-message', async () => {
+    const isPreview = previewSubmission;
+
+    void runAction(submissionButton, 'submission-message', async () => {
       const file = element('predictions').files[0];
-      if (!file || file.size > 256 * 1024) {
-        throw new Error('Choose a CSV file of 256 KiB or less.');
-      }
-      const result = await challenge('submit', { csv: await file.text() });
+      if (!file || !file.size) throw new Error('Choose a CSV file containing your predictions.');
+      if (file.size > 256 * 1024) throw new Error('Choose a CSV file of 256 KiB or less.');
+
+      const action = isPreview ? 'preview_submission' : 'submit';
+      const { score } = await challenge(action, { csv: await file.text() });
       submissionForm.reset();
-      setMessage('submission-message', `Submission scored: ${scoreFormat.format(result.score)}.`);
-      await refreshAfterChange();
+      const label = isPreview ? 'Preview score' : 'Submission scored';
+      setMessage('submission-message', `${label}: ${scoreFormat.format(score)}.`);
+      if (!isPreview) await refreshAfterChange();
     });
   });
 
